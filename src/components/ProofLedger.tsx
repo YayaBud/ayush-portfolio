@@ -20,10 +20,10 @@ interface Cell {
 const made = new Set([...builds.map((b) => b.title), ...games.map((g) => g.name)].map((s) => s.replace(/\s/g, '').toLowerCase()));
 
 const CELLS: Cell[] = [
-  { n: papers.length, label: 'First-author papers', line: 'One accepted, two submitted' },
-  { n: netradReported.baselines, label: 'Baselines beaten on microaneurysms', line: 'NetrAD, reported results' },
-  { n: made.size, label: 'Systems, games and hardware built', line: 'From a flood solver to an RC car' },
-  { n: record.hackathons.length, label: 'Top-four hackathon finishes', line: record.hackathons.map((h) => h.place).join(', ') },
+  { n: papers.length, label: 'First-author papers', line: 'Two accepted, two submitted, one in preparation' },
+  { n: netradReported.baselines, label: 'Rival methods beaten by NetrAD', line: 'On microaneurysms, on all three datasets' },
+  { n: made.size, label: 'Systems, games and hardware built', line: 'From galaxies in C++ to a car in the browser' },
+  { n: record.hackathons.length, label: 'Top-four hackathon finishes', line: `${record.hackathons.map((h) => h.place).join(', ')}: one of each` },
 ];
 
 const p2 = (n: number) => String(n).padStart(2, '0');

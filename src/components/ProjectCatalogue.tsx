@@ -37,7 +37,7 @@ function Stage({ b }: { b: Build }) {
   return (
     <div className="stage" ref={ref}>
       <div className="stage__bar label">
-        <span className="stage__name">{b.title}</span>
+        <span className="stage__name">{b.title}<span className="stage__k"> · {b.kicker}</span></span>
         <span className="stage__tag">{Live ? 'Simulated' : b.stat?.n ? 'Reported' : 'Illustrative'}</span>
       </div>
       <div className="stage__pic">
@@ -57,7 +57,7 @@ function Stage({ b }: { b: Build }) {
           {b.repo ? (
             <a className="tlink" href={b.repo} target="_blank" rel="noopener noreferrer">{b.repoLabel ?? 'Repository'} ↗</a>
           ) : (
-            <span className="label dim">Private repository</span>
+            <span className="label dim">{b.repoLabel ?? 'Private repository'}</span>
           )}
         </p>
       </div>
@@ -197,10 +197,10 @@ export function ProjectCatalogue() {
   return (
     <section className="cat tone-instrument section sheet" id="builds" data-tone="instrument" aria-labelledby="cat-h">
       <div className="wrap">
-        <SectionIndex n="03" name="Builds" meta={`${builds.length} SHIPPED`} />
+        <SectionIndex n="03" name="Builds" meta={`${builds.length} BUILT`} />
         <div className="sh">
           <h2 className="h2" id="cat-h">
-            <Words lines={['Some things I built', 'outside the papers.']} />
+            <Words lines={['Between papers,', 'I built all of this.']} />
           </h2>
           <p>
             <strong>Pick a row.</strong> The first {['zero', 'one', 'two', 'three', 'four'][liveCount]} run live on this page.

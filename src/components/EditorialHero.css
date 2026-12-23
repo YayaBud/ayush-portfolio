@@ -91,3 +91,4 @@
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes up { from { transform: translateY(34px); opacity: 0; } }
 @keyframes down { from { transform: translateY(-100%); } }
+@media (max-width: 359px) { .hero__actions .btn { padding-inline: 8px; gap: 4px; font-size: 13.5px; } }

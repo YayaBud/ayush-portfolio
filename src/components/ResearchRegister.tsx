@@ -7,13 +7,17 @@ import { ResearchPaper, type Demo } from './ResearchPaper';
 import { GqaLeaderboard } from './demos/GqaLeaderboard';
 import { InferenceTraceDemo } from './demos/InferenceTraceDemo';
 import { BenchmarkStrip } from './demos/BenchmarkStrip';
+import { LookTwiceDemo } from './demos/LookTwiceDemo';
+import { PaintDemo } from './demos/PaintDemo';
 import './ResearchRegister.css';
 
 /** one demonstration per paper, in the papers' order */
 const DEMOS: readonly Demo[] = [
+  { Demo: PaintDemo, caption: 'Paint the lesion, keep the answer', tag: 'Reported' },
+  { Demo: BenchmarkStrip, caption: 'Same 15 methods, two scores', tag: 'Reported' },
+  { Demo: LookTwiceDemo, caption: 'Look, zoom in, look again', tag: 'Illustrative' },
   { Demo: GqaLeaderboard, caption: 'Same answers, two scoring rules', tag: 'Illustrative' },
   { Demo: InferenceTraceDemo, caption: 'Pick the evidence, then write', tag: 'Illustrative' },
-  { Demo: BenchmarkStrip, caption: 'Same 15 methods, two scores', tag: 'Reported' },
 ];
 
 const toRow = (e: MouseEvent, id: string) => {
@@ -36,8 +40,8 @@ export function ResearchRegister() {
             <Words lines={['What changes when you', 'look more closely?']} />
           </h2>
           <p>
-            <strong>Three papers, first author on each.</strong> Two show how scores hide or reorder what models really
-            do; one changes how a small model answers.
+            <strong>Five papers, first author on every one.</strong> Three find disease that is easy to miss. Two change how
+            small AI models are judged, and how they answer.
           </p>
         </header>
         <div className="reg__grid">

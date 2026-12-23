@@ -4,7 +4,7 @@
 
 ![A 3D eye made of dots, next to the headline "Models that spot the tiny stuff."](public/og.jpg)
 
-One page, one trip inwards. It opens on a 3D eye made of dots. Scrolling flies through the pupil to the retina, the retina becomes a scan that looks for a lesion, and the lesion opens into the papers, the builds, eight games redrawn as playable text, and the contact page.
+One page, one trip inwards. It opens on a 3D eye made of dots. Scrolling flies through the pupil to the retina, the retina becomes a scan that looks for a lesion, and the lesion opens into five first-author papers, fourteen builds, eight games redrawn as playable text, and the contact page.
 
 React 19, TypeScript and Vite. The rest is hand-written: plain CSS, WebGL and Canvas 2D, with no UI, animation or 3D library. Fonts are self-hosted and there is no backend.
 

@@ -9,7 +9,7 @@ const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 
 const DELAYS = [300, 1000] as const;
 
 /**
- * P-03. Fifteen places in a ranking, one of them NetrAD's. Only its reported rank is drawn: the baselines are
+ * P-02. Fifteen places in a ranking, one of them NetrAD's. Only its reported rank is drawn: the baselines are
  * anonymous, identical plates (no names, scores or order), so nothing about them is invented.
  */
 export function BenchmarkStrip({ view }: { view: TileView }) {

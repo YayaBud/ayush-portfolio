@@ -11,25 +11,25 @@ export const profile = {
   github: 'https://github.com/YayaBud',
   linkedin: undefined as string | undefined, // not supplied: no button is rendered
   scholar: undefined as string | undefined, // not supplied: no button is rendered
-  // To show the CV: put a version cleared for the public in public/ and set this to `${import.meta.env.BASE_URL}Ayush_Chaudhary_CV.pdf`.
-  cv: undefined as string | undefined,
+  // public/Ayush_Chaudhary_CV.pdf is resumes/resume_ml_research.pdf without the phone number
+  cv: `${import.meta.env.BASE_URL}Ayush_Chaudhary_CV.pdf` as string | undefined,
   cvFile: 'Ayush_Chaudhary_CV.pdf',
 
-  heroLead: 'Third-year computer science student at Amity University, Noida.',
+  heroLead: 'Third-year undergraduate. First author on five papers.',
   heroSupport:
-    'I train pixel-space diffusion and small vision-language models on a shared A100, and build the simulators, games and hardware around them.',
+    'One of my models beats 14 others at finding the first visible sign of diabetic retinopathy. Another ranks first at all six hospitals it had never seen. I also build flood simulators, open worlds and cars you drive from a browser.',
   announcement: {
-    venue: 'Research · INSPECT 2026',
-    title: 'How evaluation changes small VLM rankings',
-    highlight: 'evaluation changes',
+    venue: 'ICMC 2027 · IIT Guwahati',
+    title: 'Oral, and recommended for Best Paper',
+    highlight: 'Best Paper',
     href: '#research',
   },
 
   telemetry: [
-    { k: '01', text: 'Three first-author papers', live: false },
+    { k: '01', text: 'Two papers accepted, one oral', live: false },
     { k: '02', text: 'Open to 2027 internships', live: true },
     { k: '03', text: 'Ex-intern @ Rockwell Automation', live: false },
-    { k: '04', text: 'Research w/ Dr. Dhruv Sharma', live: false },
+    { k: '04', text: 'Hackathons: 1st, 2nd, 3rd, 4th', live: false },
   ],
 
   /** `n` is the section's own number on the page */

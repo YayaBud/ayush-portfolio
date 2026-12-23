@@ -21,7 +21,7 @@
   column-gap: 16px;
   align-items: center;
   width: 100%;
-  min-height: 56px;
+  min-height: 44px;
   padding: 0 24px 0 0;
   text-align: left;
   color: var(--fg-2);
@@ -30,7 +30,7 @@
   display: grid; place-items: center; width: 32px; height: 24px;
   font-size: 12px; line-height: 1; font-weight: 500; color: var(--fg-3);
 }
-.row__t { font-size: clamp(21px, 1.67vw, 26px); line-height: 1.15; letter-spacing: -0.022em; font-weight: 500; }
+.row__t { font-size: clamp(19px, 1.45vw, 23px); line-height: 1.15; letter-spacing: -0.022em; font-weight: 500; }
 .row__k { color: var(--fg-3); white-space: nowrap; letter-spacing: 0.03em; }
 .bench .row + .row { border-top: 1px solid var(--rule); }
 .row:hover .row__t { color: var(--fg); }
@@ -45,6 +45,11 @@
 /* ── the stage ── */
 .bench__stage { position: relative; min-width: 0; border-left: 1px solid var(--rule-strong); }
 .stage { container-type: inline-size; background: var(--bg-2); }
+/* the list sets the height; the picture takes what the bar and the words leave */
+.bench .stage { display: flex; flex-direction: column; height: 100%; }
+.bench .stage__pic { flex: 1 0 auto; }
+.bench .stage__text { flex: none; }
+.stage__k { display: none; }
 .stage__bar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   height: var(--bar); padding-inline: 24px; border-bottom: 1px solid var(--rule);
@@ -91,9 +96,10 @@
 
 @media (max-width: 1320px) {
   .bench { --text: 184px; }
-  .bench .row { grid-template-columns: 32px minmax(0, 1fr); align-content: center; row-gap: 1px; }
-  .bench .row__k { grid-column: 2; }
-  .bench .row__n { grid-row: 1; }
+  /* no room for it in the list: the stage says it instead */
+  .bench .row { grid-template-columns: 32px minmax(0, 1fr); }
+  .bench .row__k { display: none; }
+  .bench .stage__k { display: inline; }
   .strip__honest { font-size: 12px; line-height: 15px; }
 }
 

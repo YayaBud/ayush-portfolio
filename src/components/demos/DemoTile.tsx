@@ -10,7 +10,7 @@ interface TileProps {
   children: ReactNode;
 }
 
-/** One frame for the three demonstrations: a picture, and under it one control beside one plain line. */
+/** One frame for every demonstration: a picture, and under it one control beside one plain line. */
 export function DemoTile({ label, announce, control, note, children }: TileProps) {
   return (
     <div className="tile">

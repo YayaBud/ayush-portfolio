@@ -17,7 +17,8 @@ const SCORE: readonly [string, Kind, number][] = [
   ['.reg__idx li', 'left', 34],
   ['.paper__text', 'rise', 0],
   ['.paper__fig', 'tile', 0],
-  ['.bench__list .row, .fold > li', 'left', 16],
+  ['.bench__list .row', 'left', 6],
+  ['.fold > li', 'left', 0],
   ['.bench__stage', 'tile', 0],
   ['.led__c', 'rise', 38],
   ['.led__base > *', 'rise', 30],
@@ -97,6 +98,13 @@ export function playScore(): () => void {
         // enters over the lowest fifth of the screen; whatever sits at the foot of the page still finishes
         let from = b.y - vh * 1.03 + i * gap;
         let to = from + vh * (kind === 'tile' ? 0.3 : 0.2);
+        // a list is chosen from as a whole: once all of it is on screen, none of its rows is still arriving
+        const list = el.closest<HTMLElement>('.bench__list');
+        if (list) {
+          const box = layoutBox(list);
+          to = Math.min(to, box.y + box.h - vh * 0.92);
+          from = Math.min(from, to - vh * 0.16);
+        }
         if (to > max - 30) {
           to = max - 30;
           from = Math.min(from, to - vh * 0.16);

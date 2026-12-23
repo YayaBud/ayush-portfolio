@@ -1,4 +1,4 @@
-// Dual-path inference trace for P-02. Illustrative states of a selection–generation pipeline.
+// Dual-path inference trace for P-05. Illustrative states of a selection–generation pipeline.
 // The confidences below are NOT outputs of the paper's model; they are a worked example whose
 // arithmetic is real, so each step's numbers follow from the previous one.
 

@@ -100,6 +100,7 @@ function survey(): World | null {
   const bAct = layoutBox(act);
   const [bReg, bCat, bReel, bLed, bCon, bStage, bGrid, bName, bGo] = [reg, cat, reel, led, con, stage, grid, name, go].map((e) => layoutBox(e));
   const bRow = rows.map((r) => layoutBox(r));
+  const fork = bRow[bRow.length - 1];
   const actEnd = bAct.y + bAct.h;
   const wide = W >= 1100;
   const gut = parseFloat(getComputedStyle(q('.wrap', reg)!).paddingLeft);
@@ -120,12 +121,11 @@ function survey(): World | null {
     { y: bRow[0].y - 78, x: wide ? W * 0.55 : lane, w: wide ? 74 : lw },
     { y: bRow[0].y + 46, x: lane, w: lw },
     { y: bRow[0].y + bRow[0].h, x: lane, w: lw },
-    // selection, then generation: the current parts in two and closes again beside the paper that does so
-    { y: bRow[1].y + bRow[1].h * 0.22, x: lane, w: lw, split: 0, n: 2 },
-    { y: bRow[1].y + bRow[1].h * 0.42, x: lane, w: parted, split: 1, n: 2 },
-    { y: bRow[1].y + bRow[1].h * 0.62, x: lane, w: parted, split: 1, n: 2 },
-    { y: bRow[1].y + bRow[1].h * 0.86, x: lane, w: lw, split: 0, n: 2 },
-    { y: bRow[2].y + bRow[2].h * 0.66, x: lane, w: lw },
+    // selection, then generation: the current parts in two and closes again beside the paper that does so (the last one)
+    { y: fork.y + fork.h * 0.22, x: lane, w: lw, split: 0, n: 2 },
+    { y: fork.y + fork.h * 0.4, x: lane, w: parted, split: 1, n: 2 },
+    { y: fork.y + fork.h * 0.54, x: lane, w: parted, split: 1, n: 2 },
+    { y: fork.y + fork.h * 0.76, x: lane, w: lw, split: 0, n: 2 },
     { y: bCat.y + 10, x: mid, w: W * 0.2 },
     // rain onto the stage
     { y: bStage.y - 70, x: wide ? bStage.x + bStage.w / 2 : mid, w: bStage.w * 0.62 },

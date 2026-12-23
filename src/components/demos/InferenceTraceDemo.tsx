@@ -31,7 +31,7 @@ function Shelf({ jar }: { jar: boolean }) {
   );
 }
 
-/** P-02. One signal: a question forks into two readings, selection keeps one, generation writes from it. */
+/** P-05. One signal: a question forks into two readings, selection keeps one, generation writes from it. */
 export function InferenceTraceDemo({ view }: { view: TileView }) {
   const { step, manual, replay } = useAutoSteps(DELAYS, view);
   const [a, b] = CANDIDATES;

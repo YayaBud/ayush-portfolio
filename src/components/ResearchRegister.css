@@ -1,4 +1,4 @@
-/* // 02 Research: a sticky index beside three identical rows. Spacing sits on an 8px rhythm. */
+/* // 02 Research: a sticky index beside identical rows, one per paper. Spacing sits on an 8px rhythm. */
 .reg {
   --idx: 27%;
   --g: clamp(24px, 2.8vw, 48px);
@@ -121,7 +121,7 @@
 .swap.is-b > :first-child { transform: translateY(-105%); }
 .swap.is-b > :last-child { transform: none; }
 
-/* P-01: recovered points in green, then the rows trade places */
+/* P-04: recovered points in green, then the rows trade places */
 .gqa { --rh: 80px; }
 .gqa__rows { position: relative; height: calc(3 * var(--rh)); }
 .gqa__ranks { position: absolute; inset: 0; display: grid; grid-auto-rows: 1fr; }
@@ -141,7 +141,7 @@
 .is-ne { color: var(--bad); font-weight: 500; }
 .is-eq { color: var(--good); font-weight: 500; }
 
-/* P-02: the line that has been travelled turns green. .s1 fork · .s2 both reach Select · .s3 A is kept · .s4 the answer */
+/* P-05: the line that has been travelled turns green. .s1 fork · .s2 both reach Select · .s3 A is kept · .s4 the answer */
 .flow { width: 100%; max-width: 400px; margin-inline: auto; text-align: center; font-size: 16px; line-height: 24px; }
 .flow__q { font-weight: 500; }
 .flow__fork, .flow__stem { position: relative; height: 24px; }
@@ -183,7 +183,7 @@
 .s2 .is-sel { color: var(--fg); border-color: var(--fg); background: var(--bg); transition: color 0.2s 0.4s, border-color 0.2s 0.4s; }
 .s4 .is-gen { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transition: background 0.2s 0.12s, border-color 0.2s 0.12s, color 0.2s 0.12s; }
 
-/* P-03: fifteen places */
+/* P-02: fifteen places */
 .rack__rank { font-size: 24px; line-height: 1; letter-spacing: -0.02em; color: var(--fg-2); }
 .rack__rank b { font-size: 64px; line-height: 1; letter-spacing: -0.045em; font-weight: 500; color: var(--fg); }
 .rack__slots { position: relative; height: 128px; margin-top: 48px; }
@@ -193,6 +193,45 @@
 .rack__slots > .is-net::after { inset: -8px 2px 0; background: var(--accent); border-color: var(--accent); }
 .is-net span { position: absolute; left: 2px; bottom: calc(100% + 14px); font: 500 14px/18px var(--font-sans); color: var(--accent); }
 .rack__axis { display: flex; justify-content: space-between; margin: 8px 2px 0; color: var(--fg-3); }
+
+/* P-01: .s1 lesions painted · .s2 their masks are known · .s3 the paper's ratio, as bars */
+.paint svg { display: block; width: 100%; max-height: 150px; }
+.paint__h { fill: var(--fg-3); }
+.paint__l { fill: var(--bad); opacity: 0; }
+.s1 .paint__l { opacity: 1; transition: opacity 0.35s; }
+.paint__m { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
+.s2 .paint__m { opacity: 1; transition: opacity 0.3s; }
+.paint__bars { display: grid; gap: 8px; margin: 20px 0 0; font-size: 15px; line-height: 20px; }
+.paint__bars dd { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; }
+.paint__bars i { height: 18px; width: calc((100% - 48px) / 4); background: var(--fg-3); transform: scaleX(0); transform-origin: 0 50%; }
+.paint__bars b { font-weight: 500; font-size: 20px; line-height: 18px; opacity: 0; }
+.paint__bars .is-ours { color: var(--accent); }
+.paint__bars .is-ours i { width: calc(100% - 48px); background: var(--accent); }
+.s3 .paint__bars i { transform: none; transition: transform 0.7s var(--glide); }
+.s3 .paint__bars b { opacity: 1; transition: opacity 0.3s 0.5s; }
+
+/* P-03: .s1 rough mask · .s2 the crop opens · .s3 the tighter mask · .s4 six hospitals */
+.look svg { display: block; width: 100%; max-height: 184px; overflow: visible; }
+.look__frame, .look__crop rect { fill: none; stroke: var(--rule-strong); }
+.look__frame rect, .look__crop rect { fill: var(--bg); }
+.look__deep { fill: var(--rule-strong); }
+.look__p { fill: color-mix(in srgb, var(--bad) 45%, var(--bg)); }
+.look__r, .look__t { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; }
+.look__r { stroke: var(--fg); stroke-dasharray: 4 3; }
+.look__t { stroke: var(--accent); stroke-width: 3; }
+.s1 .look__r { opacity: 1; transition: opacity 0.25s; }
+.look__box { fill: none; stroke: var(--fg); stroke-width: 1.5; opacity: 0; }
+.look__ray { fill: none; stroke: var(--fg-3); stroke-dasharray: 1; stroke-dashoffset: 1; }
+.look__crop { opacity: 0; transform: translate(-190px, -40px) scale(0.25); transform-origin: 308px 88px; }
+.s2 .look__box { opacity: 1; transition: opacity 0.2s; }
+.s2 .look__ray { stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s 0.1s; }
+.s2 .look__crop { opacity: 1; transform: none; transition: transform 0.6s var(--glide), opacity 0.2s; }
+.s3 .look__r { opacity: 0.3; }
+.s3 .look__t { opacity: 1; transition: opacity 0.35s; }
+.look__six { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 20px; }
+.look__six li { display: grid; place-items: center; height: 34px; border: 1px solid var(--rule-strong); color: transparent; font-size: 16px; font-weight: 500; }
+.s4 .look__six li { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.look__cap { display: flex; justify-content: space-between; margin-top: 8px; color: var(--fg-3); }
 
 /* the narrowest width that still has the index */
 @media (min-width: 1100px) and (max-width: 1239px) {
@@ -207,6 +246,9 @@
 }
 @media (max-width: 639px) {
   .reg { --tile-h: 336px; --row: 28px; }
+  .paper__chip { height: auto; align-items: start; white-space: normal; }
+  .paper__state { align-items: start; }
+  .paper__state i { flex: none; margin-top: 8px; }
   .paper__title { font-size: 22px; }
   .paper__find { min-height: 96px; padding-block: 20px 12px; }
   .paper__act { column-gap: 14px; margin-bottom: -2px; }
@@ -228,7 +270,7 @@
 @media (max-width: 359px) {
   .paper__chip { gap: 8px; }
   .paper__state span { word-spacing: 0; }
-  .paper__find { grid-template-columns: 136px minmax(0, 1fr); }
+  .paper__find { grid-template-columns: 136px minmax(0, 1fr); column-gap: 14px; }
   .paper__num b { font-size: 80px; }
   .paper__more-b { margin-left: 0; }
   .paper__fig { grid-template-rows: auto var(--tile-h); }

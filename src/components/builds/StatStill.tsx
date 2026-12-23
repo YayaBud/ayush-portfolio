@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Build, Stat } from '../../data/projects';
-import { hash2, smoothstep, valueNoise } from '../../lib/rng';
+import { fbm, hash2, smoothstep, valueNoise } from '../../lib/rng';
 import { motion } from '../../motion/MotionEngine';
 import { halftone, useStageCanvas, type Ctx, type Ink } from './pixels';
 
@@ -86,7 +86,155 @@ function label(g: Ctx, text: string, x: number, y: number, color: string) {
 /** solid at the top of the letters, opening into visible dots toward the foot, like ink running out */
 const press = (t: Tone, top: number, foot: number): Tone => (x, y) => t(x, y) * (1 - 0.66 * smoothstep(top, foot, y));
 
+/** figure on the left and picture on the right, or picture above and figure below when the sheet is narrow */
+function pair(s: Sheet, stat: Stat, share: number) {
+  const { w, h, m, p } = s;
+  const narrow = w < 480;
+  const foot = h - m - 28;
+  const size = narrow ? fitDots(stat.value, w - 2 * m, h * 0.3, p) : fitDots(stat.value, (w - 2 * m) * share, h * 0.6, p);
+  const up = extent(stat.value).up * size;
+  const x0 = narrow ? 0 : m + extent(stat.value).width * size;
+  const t = cover(s, (g) => word(g, stat.value, m, foot, size));
+  return {
+    figure: press(t, foot - up, foot),
+    /** room left for the picture */
+    x0, x1: w, y0: 0, y1: narrow ? foot - up - m * 0.5 : h,
+    caption: (g: Ctx, ink: Ink) => label(g, stat.label, m, h - m + 2, ink.fg2),
+  };
+}
+
+/** two columns to scale, the scores cut out of them */
+function columns(s: Sheet, stat: Stat): Plate {
+  const { w, h, m } = s;
+  const [after, before] = stat.n!;
+  const gap = m;
+  const cw = (w - 2 * m - gap) / 2;
+  const foot = h - m;
+  const hA = foot - m - 20;
+  const hB = (before / after) * hA;
+  const size = fit(stat.value, cw - 40, h);
+  const x2 = m + cw + gap;
+  const up = extent(stat.value).up * size + 24;
+  return {
+    ink: (x, y) => (x > m && x < m + cw && y > foot - hB && y < foot ? 0.16 : 0),
+    accent: (x, y) => (x > x2 && x < w - m && y > foot - hA && y < foot ? 1 - 0.7 * smoothstep(foot - hA * 0.8, foot, y) : 0),
+    over: (g, ink) => {
+      g.fillStyle = ink.bg;
+      word(g, stat.value, x2 + 20, foot - hA + up, size);
+      g.fillStyle = ink.fg;
+      word(g, stat.versus!.value, m + 20, foot - hB + up, size);
+      label(g, stat.versus!.label, m, foot - hB - 9, ink.fg2);
+      label(g, stat.label, x2, foot - hA - 9, ink.fg);
+    },
+  };
+}
+
 const plates: Record<string, (s: Sheet, stat: Stat) => Plate> = {
+  'injury-risk': columns,
+  'multi-turn-rag': columns,
+  // four agents round one memory
+  hivemind(s, stat) {
+    const { figure, caption, x0, x1, y0, y1 } = pair(s, stat, 0.46);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const rx = Math.min((x1 - x0) * 0.33, 190);
+    const ry = Math.min((y1 - y0) * 0.33, (y1 - y0) / 2 - 34); // room for the names
+    const hub = Math.min(rx, ry) * 0.42;
+    const agents = [['Claude Code', -1, -1], ['Codex', 1, -1], ['Gemini', -1, 1], ['Antigravity', 1, 1]] as const;
+    return {
+      accent: (x, y) => Math.max(figure(x, y), Math.hypot(x - cx, y - cy) < hub ? 1 - 0.55 * smoothstep(0, hub, Math.hypot(x - cx, y - cy)) : 0),
+      over: (g, ink) => {
+        g.textAlign = 'center';
+        for (const [name, sx, sy] of agents) {
+          const x = cx + sx * rx;
+          const y = cy + sy * ry;
+          const d = Math.hypot(x - cx, y - cy);
+          g.fillStyle = ink.fg2;
+          // memories on the way in and out
+          for (let r = hub + 10; r < d - 16; r += 9) g.fillRect(Math.round(cx + ((x - cx) * r) / d) - 1.5, Math.round(cy + ((y - cy) * r) / d) - 1.5, 3, 3);
+          g.fillStyle = ink.fg;
+          g.fillRect(Math.round(x) - 8, Math.round(y) - 8, 16, 16);
+          label(g, name, x, y + (sy < 0 ? -18 : 28), ink.fg);
+        }
+        g.textAlign = 'left';
+        caption(g, ink);
+      },
+    };
+  },
+  // a two-armed galaxy, tilted
+  gravity(s, stat) {
+    const { figure, caption, x0, x1, y0, y1 } = pair(s, stat, 0.42);
+    const cx = x0 + (x1 - x0) * 0.52;
+    const cy = (y0 + y1) / 2;
+    const R = Math.min((x1 - x0) * 0.56, (y1 - y0) * 0.95);
+    const [c, k] = [Math.cos(-0.42), Math.sin(-0.42)];
+    return {
+      accent: figure,
+      ink: (x, y) => {
+        if (figure(x, y) > 0 || (x < x0 + s.m && y > s.h - s.m - 24)) return 0;
+        const u = (x - cx) * c - (y - cy) * k;
+        const v = ((x - cx) * k + (y - cy) * c) / 0.52;
+        const r = Math.hypot(u, v) / R;
+        if (r > 1.15) return hash2(x, y, 11) > 0.988 ? 0.2 : 0;
+        const arm = 0.5 + 0.5 * Math.cos(2 * Math.atan2(v, u) - 6.4 * Math.log(r + 0.12));
+        const star = 0.55 + 0.9 * hash2(x, y, 4);
+        return Math.min(1, 1.25 * Math.exp(-r * 9) + arm ** 2.2 * star * 0.62 * smoothstep(1.1, 0.15, r));
+      },
+      over: caption,
+    };
+  },
+  // the photograph it reads: disc, vessels and all
+  retinai(s, stat) {
+    const { figure, caption, x0, x1, y0, y1 } = pair(s, stat, 0.52);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const R = Math.min((x1 - x0) * 0.44, (y1 - y0) * 0.44);
+    const vessels = cover(s, (g) => {
+      g.lineCap = 'round';
+      const [ox, oy] = [cx + R * 0.42, cy];
+      for (const [dy, ex, ey, width] of [[-0.75, -0.5, -0.62, 0.05], [0.75, -0.5, 0.62, 0.05], [-0.5, 0.5, -0.66, 0.035], [0.5, 0.5, 0.66, 0.035], [-0.3, -0.35, -0.24, 0.022], [0.32, -0.3, 0.26, 0.022]]) {
+        g.lineWidth = R * width;
+        g.beginPath();
+        g.moveTo(ox, oy);
+        g.quadraticCurveTo(ox - (ex < 0 ? 0.1 : -0.05) * R, cy + dy * R, cx + ex * R, cy + ey * R);
+        g.stroke();
+      }
+    });
+    return {
+      accent: (x, y) => Math.max(figure(x, y), Math.hypot(x - cx - R * 0.42, y - cy) < R * 0.15 ? 1 : 0),
+      ink: (x, y) => {
+        const r = Math.hypot(x - cx, y - cy) / R;
+        if (r > 1 || Math.hypot(x - cx - R * 0.42, y - cy) < R * 0.17) return 0;
+        const fovea = 0.4 * Math.exp(-(((x - cx + R * 0.22) / (R * 0.16)) ** 2) - ((y - cy) / (R * 0.16)) ** 2);
+        return Math.min(1, 0.16 + 0.22 * r ** 3 + fovea + 0.75 * vessels(x, y) + 0.08 * valueNoise(x * 0.05, y * 0.05, 3));
+      },
+      over: caption,
+    };
+  },
+  // the number is the seed: another one would draw another continent
+  'world-forge'(s, stat) {
+    const { figure, caption, x0, x1, y0, y1 } = pair(s, stat, 0.4);
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const [rx, ry] = [(x1 - x0) * 0.5, (y1 - y0) * 0.5];
+    const seed = Number(stat.value);
+    const height = (x: number, y: number) => {
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      return d > 1 ? 0 : fbm(((x - cx) / ry) * 2.6 + 9, ((y - cy) / ry) * 2.6 + 9, seed, 5) * 1.35 - d ** 2.4 * 0.72;
+    };
+    return {
+      accent: figure,
+      ink: (x, y) => {
+        const e = height(x, y);
+        // sea, shallows, shore, land, then the highlands in bands, like a printed map
+        if (e < 0.3) return e > 0.22 ? 0.05 : 0;
+        if (e < 0.34) return 0.95;
+        const band = Math.floor((e - 0.34) / 0.085);
+        return [0.12, 0.2, 0.34, 0.52, 0.74][Math.min(4, band)];
+      },
+      over: caption,
+    };
+  },
   // the wait for a cached photo against a new one, bars to scale
   ecosort(s, stat) {
     const { w, h, m, p } = s;
@@ -112,31 +260,6 @@ const plates: Record<string, (s: Sheet, stat: Stat) => Plate> = {
         g.fillRect(m, y2, (fast / hi) * span, barH);
         label(g, `${stat.versus!.value} ${stat.versus!.label}`, m, y1 - 10, ink.fg2);
         label(g, `${stat.value} ${stat.label}`, m + (fast / hi) * span + 10, y2 + barH / 2 + 4, ink.fg);
-      },
-    };
-  },
-  // two columns to scale, the scores cut out of them
-  'injury-risk'(s, stat) {
-    const { w, h, m } = s;
-    const [after, before] = stat.n!;
-    const gap = m;
-    const cw = (w - 2 * m - gap) / 2;
-    const foot = h - m;
-    const hA = foot - m - 20;
-    const hB = (before / after) * hA;
-    const size = fit(stat.value, cw - 40, h);
-    const x2 = m + cw + gap;
-    const up = extent(stat.value).up * size + 24;
-    return {
-      ink: (x, y) => (x > m && x < m + cw && y > foot - hB && y < foot ? 0.16 : 0),
-      accent: (x, y) => (x > x2 && x < w - m && y > foot - hA && y < foot ? 1 - 0.7 * smoothstep(foot - hA * 0.8, foot, y) : 0),
-      over: (g, ink) => {
-        g.fillStyle = ink.bg;
-        word(g, stat.value, x2 + 20, foot - hA + up, size);
-        g.fillStyle = ink.fg;
-        word(g, stat.versus!.value, m + 20, foot - hB + up, size);
-        label(g, stat.versus!.label, m, foot - hB - 9, ink.fg2);
-        label(g, stat.label, x2, foot - hA - 9, ink.fg);
       },
     };
   },

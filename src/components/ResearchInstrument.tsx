@@ -147,7 +147,7 @@ export function ResearchInstrument() {
                 : 'Point at a cell to compare what is there with what a healthy retina would show.'}
             </p>
             <p className="lab__rep">
-              <span className="label">Reported in P-03</span> On real microaneurysms, NetrAD leads all {netradReported.baselines} unsupervised baselines.
+              <span className="label">Reported in P-02</span> On real microaneurysms, NetrAD beats all {netradReported.baselines} unsupervised rivals.
             </p>
           </div>
         </div>

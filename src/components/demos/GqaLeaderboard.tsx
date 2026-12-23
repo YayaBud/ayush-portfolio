@@ -20,7 +20,7 @@ const RANK = { raw: rank('raw'), norm: rank('norm') };
 /** ms: until the tile counts as being looked at, then to read the first ranking */
 const DELAYS = [300, 1000] as const;
 
-/** P-01. The scoring rule changes, the points it had thrown away come back (green), and the rows trade places. */
+/** P-04. The scoring rule changes, the points it had thrown away come back (green), and the rows trade places. */
 export function GqaLeaderboard({ view }: { view: TileView }) {
   const { step, manual, go } = useAutoSteps(DELAYS, view);
   const on = step === DELAYS.length;
