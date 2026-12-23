@@ -1,0 +1,39 @@
+/* One strict four-column grid: four numbers, then the job on two columns and the placements on two. */
+.led { scroll-margin-top: calc(-1 * (var(--nav-h) + 14px)); }
+.led__h2 { margin-block: clamp(24px, 2.6vw, 40px) clamp(32px, 3.4vw, 56px); }
+
+.led { --led-gap: clamp(20px, 2.2vw, 40px); }
+.led__grid, .led__base { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--led-gap); }
+.led__c { border-top: 1px solid var(--fg); padding-top: 24px; min-width: 0; }
+.led__num { color: var(--fg); }
+.led__num .dotnum { width: min(100%, 154px); height: auto; aspect-ratio: 11 / 7; }
+.led__label { margin-top: 24px; font-size: 18px; line-height: 24px; letter-spacing: -0.012em; font-weight: 500; text-wrap: balance; }
+.led__line { margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--fg-2); }
+
+.led__base { margin-top: clamp(48px, 5vw, 80px); border-top: 1px solid var(--rule-strong); padding-top: 24px; font-size: 15px; line-height: 24px; }
+.led__xp .h3 { line-height: 32px; margin-bottom: 8px; }
+.led__body { color: var(--fg-2); padding-top: 4px; text-wrap: pretty; }
+.led__hk { grid-column: span 2; margin-top: -8px; } /* rows of 48 on the 24px line grid: each place sits on a line of the text beside it */
+/* place and name fill the third column, the note starts exactly on the fourth */
+.led__hk li { display: grid; grid-template-columns: 48px calc(50% + var(--led-gap) / 2 - 48px) minmax(0, 1fr); align-items: center; min-height: 48px; border-bottom: 1px solid var(--rule); }
+.led__hk li:last-child { border-bottom: 0; }
+.led__pl { font-family: var(--font-mono); color: var(--accent); }
+.led__hn { font-size: 18px; letter-spacing: -0.012em; font-weight: 500; margin-left: -1px; }
+.led__note { color: var(--fg-2); }
+
+@media (max-width: 1099.98px) {
+  .led__base { row-gap: 32px; }
+  .led__xp, .led__body { grid-column: span 2; }
+  .led__hk { grid-column: span 4; margin-top: 0; border-top: 1px solid var(--rule); }
+}
+@media (max-width: 759.98px) {
+  .led__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .led__c { padding-top: 16px; }
+  .led__num .dotnum { width: 110px; }
+  .led__label { margin-top: 16px; font-size: 17px; line-height: 22px; }
+  .led__line { font-size: 15px; line-height: 21px; }
+  .led__base { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .led__base > * { grid-column: 1; }
+  .led__hk li { grid-template-columns: 48px minmax(0, 1fr); align-content: center; min-height: 72px; }
+  .led__note { grid-column: 2; }
+}

@@ -1,0 +1,96 @@
+/* One screen, one thing to press. Everything else on it is quiet.
+   The section lands with its own top at the top of the window, so the strip is already dark. */
+.con { position: relative; padding-top: calc(var(--nav-h) + clamp(48px, 5vw, 80px)); scroll-margin-top: calc(-1 * (var(--nav-h) + 14px)); }
+
+/* the lower part of the dithered seam is already solid dark: let the strip see it as this section */
+.con::before { content: ''; position: absolute; inset: auto 0 100%; height: calc(var(--edge-h) * 0.5); }
+
+.con__head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); column-gap: var(--col-gap); align-items: end; margin-top: clamp(28px, 2.8vw, 48px); }
+.con__h { max-width: 11em; font-size: clamp(38px, calc(6.7 * var(--u)), 132px); line-height: 0.98; letter-spacing: -0.035em; font-weight: 500; }
+.con__lead { font-size: 16px; line-height: 1.5; color: var(--fg-2); text-wrap: pretty; padding-bottom: 0.5em; }
+.con__lead strong { color: var(--fg); font-weight: 500; }
+
+/* > connect --intent internship-2027                 internship-2027   research   collab */
+.con__line { display: flex; align-items: center; justify-content: space-between; gap: 8px 32px; margin-top: clamp(40px, 4.6vw, 80px); }
+.con__cmd { --adv: calc(1ch - 0.02em); position: relative; font-size: clamp(13px, 1.7vw, 28px); line-height: 32px; height: 32px; letter-spacing: -0.02em; white-space: pre; }
+.con__p, .con__arg { color: var(--accent); }
+/* drawn, not typeset: a font's full block has whatever height it likes */
+.con__cur { position: absolute; left: 0.1em; top: calc(50% - 0.53em); width: 0.56em; height: 1.05em; background: var(--accent); }
+
+.con__ints { display: flex; gap: 0 28px; border: 0; padding: 0; min-width: 0; }
+.con__int { position: relative; display: flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--fg-2); cursor: pointer; }
+@media (hover: hover) { .con__int:hover { color: var(--fg); } }
+.con__int:has(:checked) { color: var(--fg); }
+.con__int:has(:checked)::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--accent); }
+.con__int:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+/* the one call to action */
+.con__go {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 32px;
+  height: clamp(96px, 9.8vw, 176px); margin-top: 24px; padding-inline: clamp(20px, 2.2vw, 40px);
+  background: var(--lime); color: #0d0e0b; text-decoration: none; border-radius: 2px;
+}
+.con__go-t { font-size: clamp(36px, 4.9vw, 88px); line-height: 1; letter-spacing: -0.04em; font-weight: 500; white-space: nowrap; }
+.con__go-s { justify-self: end; font-size: 15px; line-height: 1.4; text-align: right; max-width: 28ch; text-wrap: balance; }
+.con__go-a { width: clamp(32px, 3.6vw, 64px); max-width: none; height: auto; transition: transform 0.14s steps(3, end); }
+@media (hover: hover) { .con__go:hover { background: var(--fg); } }
+@media (hover: hover) { .con__go:hover .con__go-a { transform: translate(5px, -5px); } }
+.con__go:active .con__go-a { transform: translate(0, 0); }
+.con__go:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+
+/* quiet row: address left, links on the third column, disclosure right */
+.con__quiet { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: center; margin-top: 16px; min-height: 48px; font-size: 16px; }
+.con__mail { grid-column: span 2; display: flex; align-items: center; gap: 0 20px; }
+.con__addr { user-select: all; }
+.con__links { display: flex; gap: 0 28px; }
+.con__more { justify-self: end; }
+.con__q { display: inline-flex; align-items: center; gap: 0.5em; min-height: 40px; font-size: 16px; color: var(--fg-2); text-decoration: none; white-space: nowrap; text-align: left; }
+@media (hover: hover) { .con__q:hover { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; } }
+.con__copy { min-width: 3.6em; }
+.con__pm { display: inline-block; width: 0.7em; font-family: var(--font-mono); color: var(--accent); }
+.con__status:not(.sr-only) { position: absolute; left: 0; top: 100%; font-size: 15px; color: var(--review); }
+
+.con__edit:not([hidden]) { position: relative; z-index: 1; display: grid; gap: 8px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--rule-strong); }
+.con__edit label { font-size: 15px; }
+.con__in + label { margin-top: 8px; }
+.con__in { width: 100%; background: transparent; color: var(--fg); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 12px 16px; font-size: 14px; line-height: 1.6; }
+textarea.con__in { resize: vertical; min-height: 200px; }
+@media (hover: hover) { .con__in:hover { border-color: var(--fg-3); } }
+.con__in:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.con__acts { display: flex; gap: 0 28px; }
+
+/* ── finale ── */
+/* by the time the page ends, the strip and one quiet row are all that is left above the name */
+.fin { display: flex; flex-direction: column; justify-content: flex-end; min-height: min(100svh - var(--nav-h) - 58px, 1000px); padding-top: 96px; overflow: clip; }
+.fin__row { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; min-height: 80px; padding-bottom: 8px; font-size: 14px; color: var(--fg-2); }
+.fin__row > :nth-child(2) { text-align: center; }
+.fin__row > a { justify-self: end; display: inline-flex; align-items: center; min-height: 40px; color: var(--fg); text-decoration: none; }
+@media (hover: hover) { .fin__row > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; } }
+
+@media (pointer: coarse) { .con__q, .con__int, .fin__row > a { min-height: 44px; } }
+@media (max-width: 899.98px) {
+  .con__head { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .con__lead { max-width: 36em; padding: 0; }
+  .con__line { flex-direction: column; align-items: flex-start; }
+  .con__cmd { --adv: calc(1ch - 0.02em); position: relative; font-size: clamp(13px, 4.15vw, 24px); }
+  .con__quiet { grid-template-columns: 1fr auto; row-gap: 0; }
+  .con__mail { grid-column: span 2; justify-content: space-between; }
+  .con__copy { min-width: 0; }
+  .fin { min-height: min(100svh - var(--nav-h) - 94px, 860px); }
+}
+@media (max-width: 559.98px) {
+  .con__ints { justify-content: space-between; gap: 0 16px; width: 100%; }
+  .con__go { grid-template-columns: 1fr auto; margin-top: 16px; }
+  .con__go-s { display: none; }
+  .con__quiet { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+  .con__mail { gap: 12px; }
+  .con__addr { font-size: min(16px, 4.6vw); }
+  .con__mail, .con__links, .con__more { grid-column: 1; justify-self: stretch; justify-content: space-between; }
+  .con__mail, .con__links { border-bottom: 1px solid var(--rule); }
+  .con__quiet > * { min-height: 52px; align-items: center; }
+  .con__h { font-size: 12.6vw; }
+  .fin { min-height: min(100svh - var(--nav-h) - 164px, 720px); padding-top: 72px; }
+  .fin__row { grid-template-columns: 1fr auto; align-content: center; padding-bottom: 16px; }
+  .fin__row > :nth-child(2) { grid-row: 2; text-align: left; }
+  .fin__row > a { grid-row: 1 / span 2; }
+}

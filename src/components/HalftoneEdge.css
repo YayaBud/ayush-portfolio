@@ -1,0 +1,10 @@
+.edge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--edge-h);
+  pointer-events: none;
+  z-index: 2;
+}
+.edge--top { top: calc(-1 * var(--edge-h) + 1px); }
+.edge--bottom { bottom: calc(-1 * var(--edge-h) + 1px); }

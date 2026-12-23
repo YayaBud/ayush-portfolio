@@ -1,0 +1,30 @@
+/* the finale: one line, one name, nothing else */
+.fd__top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+.fd__line { font-size: clamp(23px, 2vw, 32px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.fd__line span + span { color: var(--fg-2); }
+/* there from the start for a keyboard; for everyone else once they have had a fair try */
+.fd__act { flex: none; opacity: 0; pointer-events: none; }
+.fd__act.is-shown, .fd__act:focus-visible { opacity: 1; pointer-events: auto; }
+@media (pointer: coarse) { .fd__act { height: 44px; padding-inline: 16px; } }
+
+/* The height is known to CSS, so the picture never moves the page: name rows / columns, plus air.
+   --air is the empty band the eye sees; --rim is extra canvas tucked under the neighbours so the lens is never cut. */
+.fd__c {
+  --air: 48px;
+  --rim: 84px;
+  width: 100%;
+  height: calc((100vw - 2 * var(--gut)) * 0.248 + 2 * (var(--air) + var(--rim)));
+  margin-block: calc(-1 * var(--rim));
+  touch-action: pan-y; /* sideways moves the lens, up and down still scrolls */
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+@media (max-width: 899.98px) {
+  .fd__c { height: calc((100vw - 2 * var(--gut)) * 0.49 + 2 * (var(--air) + var(--rim))); }
+}
+@media (max-width: 559.98px) {
+  .fd__top { align-items: flex-end; min-height: 56px; }
+  .fd__line { font-size: 5.9vw; }
+  .fd__c { --air: 32px; --rim: 72px; height: calc((100vw - 2 * var(--gut)) * 0.78 + 2 * (var(--air) + var(--rim))); }
+}

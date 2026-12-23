@@ -1,0 +1,14 @@
+node_modules
+dist
+.vitest
+*.log
+.DS_Store
+.env*
+# working notes, recordings and backups: local only, not part of the site
+docs
+ATLAS.md
+INVARIANTS.md
+findings_results.md
+implementation_plan.md
+memory.md
+ui.md

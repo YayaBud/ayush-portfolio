@@ -1,0 +1,5 @@
+.scrub__w { color: var(--fg-3); }
+.scrub__w.is-ink { color: var(--fg); }
+
+/* the authored break is for wide screens; on a phone the line balances itself */
+@media (max-width: 640px) { .scrub br { display: none; } }

@@ -1,0 +1,18 @@
+/* The page's one background. Sections above it are see-through; without it they fall back to their own. */
+.ground { display: none; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; z-index: 0; pointer-events: none; }
+[data-ground='on'] .ground { display: block; }
+#main { position: relative; z-index: 1; }
+
+[data-ground='on'] .inst,
+[data-ground='on'] .reg,
+[data-ground='on'] .cat,
+[data-ground='on'] .led,
+[data-ground='on'] .con { background: transparent; box-shadow: none; border-radius: 0; }
+[data-ground='on'] .edge { display: none; }
+/* the band of growing dots needs empty ground above each new surface */
+[data-ground='on'] .cat, [data-ground='on'] .led { padding-top: calc(var(--sec-pad) * 1.05); }
+[data-ground='on'] .cat, [data-ground='on'] .led, [data-ground='on'] .paper:last-child { padding-bottom: clamp(150px, 26svh, 270px); }
+/* things enter from beyond the sides; the page itself never gets wider */
+#main { overflow-x: clip; }
+/* jumps land on the new surface, past its growing edge */
+[data-ground='on'] .reg, [data-ground='on'] .cat { scroll-margin-top: calc(-1 * (var(--nav-h) + 14px)); }

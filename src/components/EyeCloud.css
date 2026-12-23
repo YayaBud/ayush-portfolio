@@ -1,0 +1,34 @@
+/* the eye is printed on the hero's own sheet: this canvas is the paper, and its pupil is a hole in it */
+.eye { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+/* with nothing pinned behind it, the hole shows its own dark */
+[data-ground='off'] .eye { background: var(--instrument); }
+.eye__seat { position: absolute; inset: 0; pointer-events: none; }
+.eye__notes { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.eye__tag { position: absolute; left: 0; top: 0; color: var(--fg); opacity: 0; will-change: transform; }
+.eye__tag::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 1px; height: 10px; background: var(--fg); }
+.eye__tag { padding: 1px 6px; margin-left: -1px; white-space: nowrap; background: var(--bg); border-left: 1px solid var(--fg); }
+
+/* the tiny stuff: one square dot among round ones, held by four corners that close when it is locked */
+.eye__odd { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform; }
+.eye__odd i { position: absolute; width: 8px; height: 8px; margin: -4px; background: var(--fg); }
+.eye__odd i::before {
+  content: ''; position: absolute; inset: -34px; opacity: 0.35;
+  --c: var(--fg);
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / 8px 1.5px, linear-gradient(var(--c) 0 0) 0 0 / 1.5px 8px,
+    linear-gradient(var(--c) 0 0) 100% 0 / 8px 1.5px, linear-gradient(var(--c) 0 0) 100% 0 / 1.5px 8px,
+    linear-gradient(var(--c) 0 0) 0 100% / 8px 1.5px, linear-gradient(var(--c) 0 0) 0 100% / 1.5px 8px,
+    linear-gradient(var(--c) 0 0) 100% 100% / 8px 1.5px, linear-gradient(var(--c) 0 0) 100% 100% / 1.5px 8px;
+  background-repeat: no-repeat;
+  transition: inset 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+}
+.eye__odd span { position: absolute; left: 30px; top: -9px; white-space: nowrap; color: var(--fg); background: var(--bg); padding-inline: 4px; clip-path: inset(0 100% 0 0); transition: clip-path 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s; }
+.eye__odd[data-lock='true'] i::before { inset: -14px; opacity: 1; }
+.eye__odd[data-lock='true'] span { clip-path: inset(0 0 0 0); }
+.eye__odd[data-near='true'] i { background: var(--lime); outline: 1.5px solid var(--fg); }
+.eye__odd[data-near='true'] i::before { inset: -9px; }
+
+@media (max-width: 719px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .eye__seat { position: relative; inset: auto; flex: 1; min-height: 150px; }
+  .eye__odd span { left: auto; right: 24px; }
+}

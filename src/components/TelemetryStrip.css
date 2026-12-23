@@ -1,0 +1,21 @@
+.tele { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule-strong); }
+.tele__c { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 18px 20px 19px; border-left: 1px solid var(--rule-strong); color: var(--fg); }
+.tele__c:first-child { border-left: 0; padding-left: var(--gut); }
+.tele__k { color: var(--accent); flex: none; }
+.tele__v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tele__c.is-live .tele__v::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 9px; vertical-align: -0.5px; background: var(--lime); border: 1.5px solid var(--fg); }
+
+@media (max-width: 1299px) { .tele__c { padding-inline: 13px; gap: 9px; letter-spacing: 0.02em; } }
+@media (max-width: 1159px) {
+  .tele { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tele__c { padding-block: 13px; }
+  .tele__c:nth-child(odd) { border-left: 0; padding-left: var(--gut); }
+  .tele__c:nth-child(n + 3) { border-top: 1px solid var(--rule-strong); }
+}
+/* a phone keeps the one line a visitor can act on */
+@media (max-width: 719px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .tele { grid-template-columns: minmax(0, 1fr); }
+  .tele__c:not(.is-live) { display: none; }
+  .tele__c.is-live { border: 0; padding-left: var(--gut); }
+  .tele__k { display: none; }
+}

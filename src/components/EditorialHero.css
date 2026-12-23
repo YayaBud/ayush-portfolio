@@ -1,0 +1,93 @@
+/* One screen, one image. The artwork fills the sheet; type sits in the two corners the eye leaves empty.
+   Hero units (--u ≈ 14.4px at 1440×900) scale type and art together, so the composition survives short windows. */
+.hero {
+  position: relative;
+  /* above the pinned scene: the sheet and everything that falls out of it draw over it */
+  z-index: 3;
+  height: 100svh;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nav-h);
+}
+.hero__head { position: relative; z-index: 2; align-self: flex-end; width: max-content; max-width: 100%; padding-right: var(--gut); margin-top: clamp(18px, calc(3 * var(--u)), 60px); }
+.hero__eyebrow i { font-style: normal; }
+.hero__eyebrow { color: var(--fg-2); margin-bottom: calc(1.4 * var(--u)); width: max-content; max-width: 100%; }
+.hero__h1 { font-size: clamp(44px, calc(6.1 * var(--u)), 128px); line-height: 0.98; }
+.hero__h1 span { display: block; white-space: nowrap; width: max-content; }
+
+.hero__foot {
+  position: relative; z-index: 2; margin-top: auto; padding: 0 var(--gut) clamp(20px, calc(2.6 * var(--u)), 44px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--col-gap); align-items: end;
+}
+.hero__lead { font-size: clamp(16px, calc(1.28 * var(--u)), 20px); line-height: 1.5; color: var(--fg-2); max-width: 34em; text-wrap: pretty; }
+.hero__lead strong { display: block; font-weight: 500; color: var(--fg); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(16px, calc(1.7 * var(--u)), 28px); width: max-content; max-width: 100%; }
+
+.hero__note { justify-self: end; width: min(100%, calc(36 * var(--u))); min-width: min(100%, 400px); }
+.hero__note-top { display: flex; align-items: center; gap: 10px; color: var(--fg-2); }
+.hero__note-top .sq { color: var(--accent); }
+.hero__note-rule { flex: 1; height: 1px; background: var(--rule-strong); }
+.hero__note-link {
+  display: block; width: max-content; max-width: 100%; margin-top: 12px;
+  font-size: clamp(17px, calc(1.4 * var(--u)), 22px); letter-spacing: -0.012em; line-height: 1.3;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; color: var(--fg);
+}
+.hero__note-link:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 959px) {
+  .hero__foot { grid-template-columns: minmax(0, 1fr); }
+  .hero__note { display: none; }
+}
+/* phone: its own composition. Headline, eye, words, one row to act on: exactly one screen */
+@media (max-width: 719px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero { min-height: 600px; }
+  .hero__head { align-self: stretch; width: auto; padding-inline: var(--gut); margin-top: 20px; }
+  .hero__eyebrow { margin-bottom: 12px; }
+  .hero__eyebrow i { display: none; }
+  .hero__h1 { font-size: clamp(38px, 11.4vw, 76px); }
+  .hero__foot { margin-top: 14px; padding-bottom: 18px; }
+  .hero__lead { font-size: 16px; line-height: 1.45; }
+  .hero__actions { margin-top: 16px; width: auto; flex-wrap: nowrap; }
+  .hero__actions .btn { max-width: 260px; flex: 1 1 0; justify-content: space-between; padding-inline: 14px; }
+}
+@media (max-width: 719px) and (max-height: 700px) {
+  .hero { min-height: 540px; }
+  .hero__lead { font-size: 15px; }
+  .hero__h1 { font-size: 38px; }
+}
+@media (max-width: 359px) {
+  .hero__h1 { font-size: 36px; }
+  .hero__actions .btn { padding-inline: 11px; gap: 0.4em; font-size: 14px; min-width: 0; }
+}
+
+.hero__l i { display: inline-block; font-style: normal; }
+
+/* pinned: scrolling does not move the hero, it flies through it. The paper is the canvas, so the pupil can be a hole. */
+[data-ground='on'] .hero { position: sticky; top: 0; background: transparent; box-shadow: none; }
+/* the words clear the way to both sides */
+.hero__head { transform: translate3d(calc(var(--out, 0) * 22vw), calc(var(--out, 0) * -8vh), 0); opacity: calc(1 - var(--out, 0) * 1.25); }
+.hero__copy { transform: translate3d(calc(var(--out, 0) * -20vw), calc(var(--out, 0) * 6vh), 0); opacity: calc(1 - var(--out, 0) * 1.25); }
+.hero__note { transform: translate3d(calc(var(--out, 0) * 20vw), calc(var(--out, 0) * 6vh), 0); opacity: calc(1 - var(--out, 0) * 1.25); }
+.hero .tele { transform: translate3d(0, calc(var(--out, 0) * 110%), 0); }
+
+/* ── the opening ── `wait`: one dot. `run`: everything arrives while the eye comes together */
+[data-entry='wait'] .hero :is(.hero__head, .hero__foot, .tele), [data-entry='wait'] .nav { visibility: hidden; }
+[data-entry='run'] .hero__l { overflow: hidden; overflow: clip; overflow-clip-margin: 0.06em; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+[data-entry='run'] .hero__l i { animation: rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.62s + var(--i, 0) * 0.075s); }
+.hero__l i:nth-child(2) { --i: 1; } .hero__l i:nth-child(3) { --i: 2; }
+.hero__l + .hero__l i { --i: 3; } .hero__l + .hero__l i:nth-child(2) { --i: 4; } .hero__l + .hero__l i:nth-child(3) { --i: 5; }
+/* the word is what it says, for a moment */
+[data-entry='run'] .hero__l .is-tiny { transform-origin: 50% 78%; animation: tiny 0.95s cubic-bezier(0.2, 1.3, 0.35, 1) 0.9s both; }
+[data-entry='run'] .hero__eyebrow { animation: wipe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+[data-entry='run'] .hero__lead { animation: up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.15s both; }
+[data-entry='run'] .hero__actions > * { animation: up 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.32s both; }
+[data-entry='run'] .hero__actions > * + * { animation-delay: 1.4s; }
+[data-entry='run'] .hero__note { animation: up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both; }
+[data-entry='run'] .tele { animation: wipe 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 1.3s both; }
+[data-entry='run'] .nav { animation: down 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both; }
+@keyframes rise { from { transform: translateY(108%) rotate(7deg); } }
+@keyframes tiny { from { transform: scale(0.04); } 42% { transform: scale(0.12); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes up { from { transform: translateY(34px); opacity: 0; } }
+@keyframes down { from { transform: translateY(-100%); } }

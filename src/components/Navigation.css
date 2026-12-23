@@ -1,0 +1,50 @@
+/* 56px strip. No line under it and no transitions on it: when the surface below changes, it changes with it, at once. */
+.nav { position: fixed; z-index: 100; top: 0; left: 0; right: 0; height: var(--nav-h); display: flex; align-items: center; gap: 24px; padding-inline: var(--gut); }
+/* the theme's inset seam belongs to sections, not to the strip */
+[data-theme='dark'] .nav, [data-theme='dark'] .nav__sheet { box-shadow: none; }
+/* headlines fade out under the strip instead of being cut by its edge */
+.nav::after { content: ''; position: absolute; inset: 100% 0 auto; height: 16px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+
+.nav__brand { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; flex: none; color: var(--fg); text-decoration: none; }
+.nav__word { font-family: var(--font-mono); font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
+.nav__rule { flex: 1 1 24px; min-width: 16px; height: 1px; background: var(--rule-strong); }
+
+.nav__links { display: flex; gap: 32px; flex: none; font-size: 15px; }
+.nav__links a { position: relative; display: inline-flex; align-items: center; min-height: 40px; color: var(--fg-2); text-decoration: none; }
+.nav__links a[aria-current] { color: var(--fg); }
+@media (hover: hover) { .nav__links a:hover { color: var(--fg); } }
+.nav__links a[aria-current]::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--accent); }
+
+.nav__right { display: flex; align-items: center; gap: 4px; flex: none; }
+.nav__icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 2px; color: var(--fg); }
+.nav__icon svg, .nav__sheet-foot svg { width: 16px; height: 16px; flex: none; }
+@media (hover: hover) { .nav__icon:hover { background: var(--rule); } }
+.nav__cv { display: inline-flex; align-items: center; height: 36px; margin-left: 12px; padding-inline: 14px; font-size: 15px; font-weight: 500; color: var(--bg); background: var(--fg); border-radius: 2px; text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .nav__cv:hover { background: var(--press-bg); color: var(--press-fg); } }
+.nav__menu { display: none; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--fg); }
+@media (pointer: coarse) { .nav__icon { width: 44px; height: 44px; } .nav__cv { height: 40px; } .nav__links a { min-height: 44px; } }
+
+/* ── phone and small tablet: the strip keeps the name and one word; everything else is one sheet away ── */
+.nav__sheet { display: none; }
+@media (max-width: 859.98px) {
+  .nav { gap: 16px; }
+  .nav__links, .nav__rule--2, .nav__icon, .nav__cv { display: none; }
+  .nav__menu { display: inline-flex; }
+  .nav__sheet[open] {
+    display: flex; flex-direction: column;
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gut);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  /* same height, same place: only the word changes when it opens */
+  .nav__sheet-top { display: flex; align-items: center; gap: 16px; flex: none; height: var(--nav-h); }
+  .nav__list { margin-block: auto; padding-block: 24px; }
+  .nav__list li + li { border-top: 1px solid var(--rule); }
+  .nav__list a { display: flex; align-items: baseline; gap: 20px; padding-block: 16px 20px; color: var(--fg); text-decoration: none; font-size: clamp(40px, 12.5vw, 64px); line-height: 1; letter-spacing: -0.035em; font-weight: 500; }
+  .nav__n { font-size: 14px; letter-spacing: 0; font-weight: 400; color: var(--fg-2); }
+  .nav__list a[aria-current] .nav__n { color: var(--accent); }
+  .nav__sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; flex: none; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .nav__sheet-foot button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; font-size: 16px; color: var(--fg); }
+  .nav__sheet-foot button:last-child { justify-self: end; }
+  .nav__sheet-cv { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; height: 64px; padding-inline: 20px; font-size: 20px; letter-spacing: -0.015em; font-weight: 500; background: var(--press-bg); color: var(--press-fg); border-radius: 2px; text-decoration: none; }
+}
+html:has(.nav__sheet[open]) { overflow: hidden; }

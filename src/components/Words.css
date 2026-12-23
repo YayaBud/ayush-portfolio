@@ -1,0 +1,6 @@
+/* each word rises out of its own slot; the slot leaves room for descenders */
+.w { display: inline-block; vertical-align: top; }
+[data-ground='on'] .w { overflow: hidden; overflow: clip; padding-block: 0.08em 0.2em; margin-block: -0.08em -0.2em; padding-inline: 0.06em; margin-inline: -0.06em; }
+.w__i { display: inline-block; transform-origin: 0 100%; }
+/* the authored break is for wide screens; on a phone the line balances itself */
+@media (max-width: 640px) { .words br { display: none; } }

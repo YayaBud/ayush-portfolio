@@ -1,0 +1,136 @@
+/* One index, one stage. The two are one ruled table: the rows' hairlines run into the stage's edge.
+   Every height here is fixed, so choosing a build, or running one, moves nothing. */
+
+.cat { padding-top: calc(var(--sec-pad) * 0.72); padding-bottom: calc(var(--sec-pad) * 0.6 + var(--r-sheet)); }
+
+/* ── wide: list beside stage ── */
+.bench {
+  --bar: 48px;
+  --strip: 56px;
+  --text: 136px;
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  border-block: 1px solid var(--fg);
+}
+.bench__list { display: grid; grid-auto-rows: minmax(0, 1fr); }
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 24px 0 0;
+  text-align: left;
+  color: var(--fg-2);
+}
+.row__n {
+  display: grid; place-items: center; width: 32px; height: 24px;
+  font-size: 12px; line-height: 1; font-weight: 500; color: var(--fg-3);
+}
+.row__t { font-size: clamp(21px, 1.67vw, 26px); line-height: 1.15; letter-spacing: -0.022em; font-weight: 500; }
+.row__k { color: var(--fg-3); white-space: nowrap; letter-spacing: 0.03em; }
+.bench .row + .row { border-top: 1px solid var(--rule); }
+.row:hover .row__t { color: var(--fg); }
+.row[aria-selected='true'] .row__t, .row[aria-expanded='true'] .row__t { color: var(--fg); }
+.row[aria-selected='true'] .row__k { color: var(--fg-2); }
+/* the chosen row is the same sheet as the stage: the rule between them opens there */
+.row[aria-selected='true'] { background: var(--bg-2); }
+.row[aria-selected='true']::after { content: ''; position: absolute; top: 0; bottom: 0; right: -1px; width: 1px; background: var(--bg-2); }
+.row[aria-selected='true'] .row__n, .row[aria-expanded='true'] .row__n { background: var(--fg); color: var(--bg); }
+.row:focus-visible { outline-offset: -2px; z-index: 1; }
+
+/* ── the stage ── */
+.bench__stage { position: relative; min-width: 0; border-left: 1px solid var(--rule-strong); }
+.stage { container-type: inline-size; background: var(--bg-2); }
+.stage__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: var(--bar); padding-inline: 24px; border-bottom: 1px solid var(--rule);
+}
+.stage__tag { color: var(--fg-2); }
+/* the picture keeps the maps' own 30:14, and gives way only when the window is too low to show it whole */
+.stage__pic {
+  display: flex; flex-direction: column;
+  height: clamp(300px, calc(100cqw * 14 / 30 + var(--strip)), max(300px, calc(100svh - var(--nav-h) - var(--bar) - var(--text) - 24px)));
+}
+.world { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.world canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.world--drive, .world--edit { cursor: pointer; }
+.world--edit { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+.strip { flex: none; display: flex; align-items: center; gap: 8px; height: var(--strip); padding-inline: 24px; border-top: 1px solid var(--rule); }
+.strip__honest { margin-left: auto; padding-left: 16px; font-size: 12.5px; line-height: 16px; color: var(--fg-2); text-align: right; text-wrap: balance; }
+.strip__hint { padding-left: 8px; font-size: 14px; line-height: 18px; color: var(--fg); white-space: nowrap; }
+.sbtn {
+  height: 32px; padding: 0 14px; flex: none;
+  font-size: 14px; line-height: 1; font-weight: 500; white-space: nowrap;
+  border: 1px solid var(--rule-strong); border-radius: 2px; color: var(--fg); background: transparent;
+}
+.sbtn:hover { border-color: var(--fg); }
+.sbtn[aria-pressed='true'] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+.caps { display: flex; gap: 4px; padding-left: 8px; }
+.cap {
+  display: grid; place-items: center; width: 24px; height: 24px;
+  font: 500 12px/1 var(--font-mono); color: var(--fg-2); border: 1px solid var(--rule-strong); border-radius: 2px;
+}
+.cap[data-on] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.stage__text {
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; column-gap: 24px;
+  height: var(--text); padding: 20px 24px; border-top: 1px solid var(--rule);
+}
+.stage__blurb { grid-column: 1 / -1; font-size: 17px; line-height: 25px; color: var(--fg); text-wrap: pretty; max-width: 42em; }
+.stage__fact { font-size: 13px; line-height: 20px; color: var(--fg-2); }
+/* a fact breaks between its parts, not inside one */
+.stage__fact span { display: inline-block; }
+.stage__link { font-size: 13px; line-height: 20px; align-self: end; }
+
+@media (max-width: 1320px) {
+  .bench { --text: 184px; }
+  .bench .row { grid-template-columns: 32px minmax(0, 1fr); align-content: center; row-gap: 1px; }
+  .bench .row__k { grid-column: 2; }
+  .bench .row__n { grid-row: 1; }
+  .strip__honest { font-size: 12px; line-height: 15px; }
+}
+
+/* ── narrow: the list opens in place ── */
+.fold { --strip: 56px; border-top: 1px solid var(--fg); overflow-anchor: none; }
+.fold li { border-bottom: 1px solid var(--rule); }
+.fold li:last-child { border-bottom-color: var(--fg); }
+.fold .row { grid-template-columns: 32px minmax(0, 1fr) 16px; min-height: 64px; padding: 0; align-content: center; row-gap: 1px; color: var(--fg); -webkit-tap-highlight-color: transparent; }
+.fold .row__n { grid-row: 1; }
+.fold .row__k { grid-column: 2; grid-row: 2; overflow: hidden; text-overflow: ellipsis; }
+.fold .row__t { font-size: 21px; }
+/* plus, and minus when open */
+.row__x { grid-column: 3; grid-row: 1 / span 2; justify-self: end; position: relative; width: 13px; height: 13px; }
+.row__x::before, .row__x::after { content: ''; position: absolute; left: 0; top: 6px; width: 13px; height: 1px; background: var(--fg); }
+.row__x::after { transform: rotate(90deg); }
+.row[aria-expanded='true'] .row__x::after { display: none; }
+
+.fold .stage { margin-inline: calc(-1 * var(--gut)); border-top: 1px solid var(--rule); }
+.fold .stage__bar { height: 36px; padding-inline: var(--gut); }
+.fold .stage__name { display: none; }
+.fold .stage__pic { height: auto; }
+.fold .world { flex: none; height: clamp(300px, 46cqw, 420px); }
+.fold .world--drive, .fold .world--edit { height: auto; aspect-ratio: 30 / 14; }
+.fold .strip { height: auto; min-height: var(--strip); flex-wrap: wrap; padding: 12px var(--gut); }
+.fold .strip__honest { flex: 1 1 100%; margin: 0; padding: 0; text-align: left; }
+.fold .stage__text { display: block; height: auto; padding: 16px var(--gut) 24px; }
+.fold .stage__blurb { font-size: 16px; line-height: 24px; }
+.fold .stage__fact { margin-top: 12px; }
+.fold .stage__link { margin-top: 12px; }
+@media (pointer: coarse) { .sbtn { height: 44px; padding-inline: 18px; } }
+
+/* touch: the four caps become the pad */
+.strip--pad .caps { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0; touch-action: none; }
+.strip--pad .cap { width: auto; height: 48px; font-size: 14px; color: var(--fg); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* the old picture, coming apart over the new one */
+.swapc { position: absolute; z-index: 2; pointer-events: none; max-width: none; }
+/* while the stage walks the list by itself, the chosen row shows how long it stays */
+.bench[data-auto='true'] .row[aria-selected='true']::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform-origin: 0 50%; animation: walk 7s linear both; }
+@keyframes walk { from { transform: scaleX(0); } }

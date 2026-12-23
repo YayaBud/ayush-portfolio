@@ -1,0 +1,24 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--gut);
+  pointer-events: none;
+  background: var(--bg);
+}
+.intro__block { font-family: var(--font-mono); color: var(--fg); white-space: pre; }
+.intro__l1 {
+  font-size: clamp(64px, 14vw, 230px);
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+.intro__l2 {
+  margin-top: 14px;
+  font-size: clamp(13px, 1.3vw, 18px);
+  letter-spacing: 0.02em;
+  color: var(--fg-2);
+  min-height: 1.4em;
+}
