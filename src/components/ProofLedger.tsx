@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { games } from '../data/games';
 import { record, builds } from '../data/projects';
 import { papers, netradReported } from '../data/research';
 import { motion } from '../motion/MotionEngine';
@@ -15,10 +16,13 @@ interface Cell {
   line: string;
 }
 
+/** everything on the two lists above, counted once: some builds are also games */
+const made = new Set([...builds.map((b) => b.title), ...games.map((g) => g.name)].map((s) => s.replace(/\s/g, '').toLowerCase()));
+
 const CELLS: Cell[] = [
   { n: papers.length, label: 'First-author papers', line: 'One accepted, two submitted' },
   { n: netradReported.baselines, label: 'Baselines beaten on microaneurysms', line: 'NetrAD, reported results' },
-  { n: builds.length, label: 'Systems, games and hardware built', line: 'From a flood solver to an RC car' },
+  { n: made.size, label: 'Systems, games and hardware built', line: 'From a flood solver to an RC car' },
   { n: record.hackathons.length, label: 'Top-four hackathon finishes', line: record.hackathons.map((h) => h.place).join(', ') },
 ];
 
@@ -54,7 +58,7 @@ export function ProofLedger() {
   return (
     <section className="led tone-paper section sheet" id="record" data-tone="paper" aria-labelledby="led-h">
       <div className="wrap">
-        <SectionIndex n="04" name="Track record" />
+        <SectionIndex n="05" name="Track record" />
         <h2 className="h2 led__h2" id="led-h"><Words lines={['The count so far.']} /></h2>
 
         <ul className="led__grid" ref={ref} role="list">

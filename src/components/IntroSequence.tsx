@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { prefersReducedMotion } from '../hooks/useReducedMotion';
+import { firstFrame } from '../motion/firstFrame';
 
-/** the first dot stands alone at least this long, and at most until the fonts are in */
-const MIN_MS = 360;
+/** the first dot stands alone at least this long, and at most until the fonts are in and both canvases can draw */
+const MIN_MS = 480;
 const MAX_MS = 1100;
 
 /**
@@ -19,20 +20,26 @@ export function IntroSequence({ onDone }: { onDone: () => void }) {
       boot?.remove();
     };
     if (!boot || prefersReducedMotion() || window.scrollY > 120 || (location.hash && location.hash !== '#top') || root.dataset.ground !== 'on') {
-      finish();
+      root.dataset.entry = 'done';
       onDone();
+      // no opening, but no bare page either: the dot stays until the ground is there to stand on
+      Promise.race([firstFrame, new Promise((r) => window.setTimeout(r, MAX_MS))]).then(finish);
+      // the browser looked for the linked section before React had drawn it
+      if (location.hash && window.scrollY < 120) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
       return;
     }
     let dead = false;
     let end = 0;
     root.dataset.entry = 'wait';
     const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
-    Promise.all([wait(MIN_MS), Promise.race([document.fonts.ready, wait(MAX_MS)])]).then(() => {
+    // the dot has been on the screen since the page opened, so its time counts from there
+    Promise.all([wait(MIN_MS - performance.now()), Promise.race([Promise.all([document.fonts.ready, firstFrame]), wait(MAX_MS)])]).then(() => {
       if (dead) return;
       root.dataset.entry = 'run';
       onDone();
       // the eye's own dots start from this very point: the drawn one can go
       const dot = boot.firstElementChild as HTMLElement;
+      boot.replaceChildren(dot);
       boot.style.background = 'transparent';
       dot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9)', offset: 0.35 }, { transform: 'scale(0)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished.then(() => boot.remove(), () => {});
       end = window.setTimeout(finish, 3000);

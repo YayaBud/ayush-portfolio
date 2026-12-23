@@ -68,7 +68,7 @@ export function Navigation() {
     };
     nav.classList.add('tone-paper');
     check();
-    return motion.register(check, { hz: 20, onScroll: true, label: 'nav-spy' });
+    return motion.register(check, { hz: 3, onScroll: true, label: 'nav-spy' });
   }, []);
 
   // the sheet is a native modal dialog: Escape, focus trap, inert page and focus return come with it

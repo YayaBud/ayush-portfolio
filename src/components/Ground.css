@@ -6,12 +6,15 @@
 [data-ground='on'] .inst,
 [data-ground='on'] .reg,
 [data-ground='on'] .cat,
+[data-ground='on'] .games,
 [data-ground='on'] .led,
 [data-ground='on'] .con { background: transparent; box-shadow: none; border-radius: 0; }
 [data-ground='on'] .edge { display: none; }
 /* the band of growing dots needs empty ground above each new surface */
 [data-ground='on'] .cat, [data-ground='on'] .led { padding-top: calc(var(--sec-pad) * 1.05); }
-[data-ground='on'] .cat, [data-ground='on'] .led, [data-ground='on'] .paper:last-child { padding-bottom: clamp(150px, 26svh, 270px); }
+[data-ground='on'] .games, [data-ground='on'] .led, [data-ground='on'] .paper:last-child { padding-bottom: clamp(150px, 26svh, 270px); }
+/* builds and games share one surface: only the river needs room between them */
+[data-ground='on'] .cat { padding-bottom: clamp(56px, 9svh, 100px); }
 /* things enter from beyond the sides; the page itself never gets wider */
 #main { overflow-x: clip; }
 /* jumps land on the new surface, past its growing edge */

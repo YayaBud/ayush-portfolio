@@ -2,6 +2,8 @@
 // one surface turns into the next (halftone dots that grow until they merge), a faint field that never stands
 // still, and the river of dots. One quad and one draw of points per frame.
 
+import { Shader } from './Shader';
+
 export const MAX_EDGES = 4;
 /** x, y (screen px), radius, r, g, b, alpha */
 export const DOT_FLOATS = 7;
@@ -94,8 +96,10 @@ void main(){ float d = length(gl_PointCoord*2.-1.); float w = 1. - vE; float a =
 
 export class GroundRenderer {
   private gl: WebGLRenderingContext;
-  private quad!: WebGLProgram;
-  private dots!: WebGLProgram;
+  private quad!: Shader;
+  private dots!: Shader;
+  private up = false;
+  private warm = false;
   private qb: WebGLBuffer | null = null;
   private db: WebGLBuffer | null = null;
   private loc: Record<string, WebGLUniformLocation | null> = {};
@@ -130,33 +134,29 @@ export class GroundRenderer {
     this.init();
   }
 
-  private program(vs: string, fs: string) {
-    const gl = this.gl;
-    const p = gl.createProgram()!;
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-      gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
-    return p;
-  }
-
   private init() {
     const gl = this.gl;
-    this.quad = this.program(QVS, QFS);
-    this.dots = this.program(PVS, PFS);
+    this.up = this.warm = false;
+    this.quad = new Shader(gl, QVS, QFS);
+    this.dots = new Shader(gl, PVS, PFS);
     this.qb = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     this.db = gl.createBuffer();
-    for (const u of ['uRes', 'uDpr', 'uScroll', 'uT', 'uVel', 'uTop', 'uPtr', 'uPitch', 'uPaper', 'uDark', 'uPF', 'uDF']) this.loc[u] = gl.getUniformLocation(this.quad, u);
-    this.loc.uE = gl.getUniformLocation(this.quad, 'uE[0]');
-    this.loc.pRes = gl.getUniformLocation(this.dots, 'uRes');
-    this.loc.pDpr = gl.getUniformLocation(this.dots, 'uDpr');
+  }
+  /** both shaders are built; until then there is nothing to draw with */
+  ready() {
+    if (this.up) return true;
+    if (!this.quad.ready() || !this.dots.ready()) return false;
+    this.loc = this.quad.uniforms(['uRes', 'uDpr', 'uScroll', 'uT', 'uVel', 'uTop', 'uPtr', 'uPitch', 'uPaper', 'uDark', 'uPF', 'uDF']);
+    this.loc.uE = this.gl.getUniformLocation(this.quad.prog, 'uE[0]');
+    const d = this.dots.uniforms(['uRes', 'uDpr']);
+    this.loc.pRes = d.uRes;
+    this.loc.pDpr = d.uDpr;
+    return (this.up = true);
+  }
+  get failed() {
+    return this.quad.failed || this.dots.failed;
   }
 
   setColors(k: GroundColors) {
@@ -172,14 +172,14 @@ export class GroundRenderer {
   }
 
   render(s: GroundState, buf: Float32Array, n: number) {
-    if (this.lost) return;
+    if (this.lost || !this.ready()) return false;
     const gl = this.gl;
     const L = this.loc;
     gl.viewport(0, 0, this.c.width, this.c.height);
     gl.disable(gl.BLEND);
-    gl.useProgram(this.quad);
+    gl.useProgram(this.quad.prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
-    const p = gl.getAttribLocation(this.quad, 'p');
+    const p = gl.getAttribLocation(this.quad.prog, 'p');
     gl.enableVertexAttribArray(p);
     gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(L.uRes, this.W, this.H);
@@ -203,14 +203,22 @@ export class GroundRenderer {
     gl.uniform3f(L.uDF, k.df[0], k.df[1], k.df[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    if (!n) return;
+    // a driver prepares a shader when it first draws with it. That took a tenth of a second in the middle of the dive,
+    // so the very first frame, behind the opening, already draws one dot out of sight
+    if (!n) {
+      if (this.warm) return true;
+      buf.fill(0, 0, DOT_FLOATS);
+      buf[0] = -99;
+      n = 1;
+    }
+    this.warm = true;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(this.dots);
+    gl.useProgram(this.dots.prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.db);
     gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, n * DOT_FLOATS), gl.DYNAMIC_DRAW);
-    const a = gl.getAttribLocation(this.dots, 'a');
-    const c = gl.getAttribLocation(this.dots, 'c');
+    const a = gl.getAttribLocation(this.dots.prog, 'a');
+    const c = gl.getAttribLocation(this.dots.prog, 'c');
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 3, gl.FLOAT, false, DOT_FLOATS * 4, 0);
     gl.enableVertexAttribArray(c);
@@ -218,6 +226,7 @@ export class GroundRenderer {
     gl.uniform2f(L.pRes, this.W, this.H);
     gl.uniform1f(L.pDpr, this.dpr);
     gl.drawArrays(gl.POINTS, 0, n);
+    return true;
   }
 
   dispose() {
@@ -225,7 +234,7 @@ export class GroundRenderer {
     const gl = this.gl;
     gl.deleteBuffer(this.qb);
     gl.deleteBuffer(this.db);
-    gl.deleteProgram(this.quad);
-    gl.deleteProgram(this.dots);
+    gl.deleteProgram(this.quad.prog);
+    gl.deleteProgram(this.dots.prog);
   }
 }

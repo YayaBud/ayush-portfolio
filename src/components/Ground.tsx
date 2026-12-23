@@ -6,6 +6,7 @@ import { layoutBox } from '../motion/measure';
 import { glyphRows, MATRIX_ROWS } from '../graphics/dotMatrix';
 import { buildCourse, courseFlow, courseX, wrapY, type Course, type Gate } from '../motion/river';
 import { seg } from '../motion/ScrollTimeline';
+import { drawn } from '../motion/firstFrame';
 import { parseColor } from '../lib/color';
 import { cssVar, useTheme } from '../hooks/useTheme';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -87,6 +88,7 @@ function survey(): World | null {
   const act = q('.act');
   const reg = q('#research');
   const cat = q('#builds');
+  const reel = q('.reel');
   const led = q('#record');
   const con = q('#contact');
   const rows = [...document.querySelectorAll<HTMLElement>('.paper')];
@@ -94,16 +96,19 @@ function survey(): World | null {
   const grid = q('.led__grid');
   const name = q('.fd__c');
   const go = q('.con__go');
-  if (!act || !reg || !cat || !led || !con || !stage || !grid || !name || !go || rows.length < 3) return null;
+  if (!act || !reg || !cat || !reel || !led || !con || !stage || !grid || !name || !go || rows.length < 3) return null;
   const bAct = layoutBox(act);
-  const [bReg, bCat, bLed, bCon, bStage, bGrid, bName, bGo] = [reg, cat, led, con, stage, grid, name, go].map((e) => layoutBox(e));
+  const [bReg, bCat, bReel, bLed, bCon, bStage, bGrid, bName, bGo] = [reg, cat, reel, led, con, stage, grid, name, go].map((e) => layoutBox(e));
   const bRow = rows.map((r) => layoutBox(r));
   const actEnd = bAct.y + bAct.h;
   const wide = W >= 1100;
   const gut = parseFloat(getComputedStyle(q('.wrap', reg)!).paddingLeft);
   // beside the text, never under it: the gutter between index and rows, or the page's right margin
-  const lane = wide ? bRow[0].x - (parseFloat(getComputedStyle(rows[0]).columnGap) || 40) - 22 : W - gut * 0.42;
-  const lw = wide ? 54 : 20;
+  const names = [...document.querySelectorAll<HTMLElement>('.reg__name')].map((e) => layoutBox(e));
+  const free = Math.max(...names.map((b) => b.x + b.w)); // where the longest name ends
+  const lane = wide ? (free + bRow[0].x) / 2 : W - gut * 0.42;
+  const lw = wide ? clamp(bRow[0].x - free - 34, 24, 54) : 20;
+  const parted = wide ? clamp(bRow[0].x - free - 12, 30, 108) : lw;
   const mid = W * 0.5;
 
   const gates: Gate[] = [
@@ -117,8 +122,8 @@ function survey(): World | null {
     { y: bRow[0].y + bRow[0].h, x: lane, w: lw },
     // selection, then generation: the current parts in two and closes again beside the paper that does so
     { y: bRow[1].y + bRow[1].h * 0.22, x: lane, w: lw, split: 0, n: 2 },
-    { y: bRow[1].y + bRow[1].h * 0.42, x: lane, w: wide ? 108 : lw, split: 1, n: 2 },
-    { y: bRow[1].y + bRow[1].h * 0.62, x: lane, w: wide ? 108 : lw, split: 1, n: 2 },
+    { y: bRow[1].y + bRow[1].h * 0.42, x: lane, w: parted, split: 1, n: 2 },
+    { y: bRow[1].y + bRow[1].h * 0.62, x: lane, w: parted, split: 1, n: 2 },
     { y: bRow[1].y + bRow[1].h * 0.86, x: lane, w: lw, split: 0, n: 2 },
     { y: bRow[2].y + bRow[2].h * 0.66, x: lane, w: lw },
     { y: bCat.y + 10, x: mid, w: W * 0.2 },
@@ -136,6 +141,13 @@ function survey(): World | null {
           { y: bStage.y + 420, x: lane, w: lw },
           { y: bStage.y + bStage.h - 20, x: lane, w: lw },
         ]),
+    // past the games' headline, into their screen: there the same current goes on as characters (games/specs.ts, Drip)
+    { y: bReel.y - 210, x: wide ? W * 0.52 : lane, w: wide ? 70 : lw },
+    { y: bReel.y - 40, x: mid, w: 100 },
+    { y: bReel.y + 40, x: mid, w: 90, flow: 1 },
+    { y: bReel.y + 150, x: mid, w: 90, flow: 0 },
+    { y: bReel.y + bReel.h - 150, x: mid, w: 90, flow: 0 },
+    { y: bReel.y + bReel.h - 30, x: mid, w: 90, flow: 1 },
     { y: bLed.y + 40, x: mid, w: W * 0.34 },
     // four streams for four counts
     { y: bGrid.y - 36, x: bGrid.x + bGrid.w / 2, w: bGrid.w, split: 0.9, n: wide ? 4 : 2 },
@@ -198,7 +210,7 @@ function survey(): World | null {
     pools,
     edges: [
       edge(bCat, '.paper__fig', true),
-      edge(bLed, '.bench, .fold', false),
+      edge(bLed, '.reel', false),
       edge(bCon, '.led__base > *', true),
     ],
     diveEnd: actEnd - vh,
@@ -227,11 +239,13 @@ export function Ground() {
     const root = document.documentElement;
     if (!c || reduced) {
       root.dataset.ground = 'off';
+      drawn('ground');
       return;
     }
     const gl = GroundRenderer.create(c);
     if (!gl) {
       root.dataset.ground = 'off';
+      drawn('ground');
       return;
     }
     root.dataset.ground = 'on';
@@ -415,7 +429,11 @@ export function Ground() {
             k++;
           }
         }
-        gl.render(state, buf, k);
+        if (gl.render(state, buf, k)) drawn('ground');
+        else if (gl.failed) {
+          root.dataset.ground = 'off';
+          drawn('ground');
+        }
       },
       { hz: 120, onScroll: true, label: 'ground' },
     );

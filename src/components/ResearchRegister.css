@@ -21,7 +21,7 @@
 }
 .reg__idx a { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; row-gap: 2px; padding-block: 8px; text-decoration: none; color: var(--fg-2); }
 .reg__n { justify-self: start; padding: 2px 6px; transform: translateX(-6px); color: var(--fg-3); }
-.reg__name { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; }
+.reg__name { justify-self: start; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; }
 .reg__state { grid-column: 2; font-size: 14px; line-height: 20px; }
 .reg__idx a:hover .reg__name { color: var(--fg); }
 .reg__idx a[aria-current] .reg__name { color: var(--fg); }
@@ -62,9 +62,12 @@
 .paper__num b { display: inline-block; font-size: clamp(96px, 9.6vw, 148px); line-height: 0.74; letter-spacing: -0.06em; font-weight: 500; color: var(--accent); margin-right: 8px; padding-right: 0.06em; }
 /* hollow until the river has filled it, from the bottom up */
 [data-ground='on'] .paper__num b {
-  --f: calc(var(--fill, 0) * 100%);
-  color: transparent; -webkit-text-stroke: 1.25px var(--accent);
-  background: linear-gradient(0deg, var(--accent) var(--f), transparent var(--f)); -webkit-background-clip: text; background-clip: text;
+  position: relative; color: transparent; -webkit-text-stroke: 1.25px var(--accent);
+}
+/* the filling is the same figure again behind a straight cut: a gradient clipped to moving text stalls the painter */
+[data-ground='on'] .paper__num b::after {
+  content: attr(data-n); content: attr(data-n) / ''; position: absolute; inset: 0; color: var(--accent); -webkit-text-stroke: 0;
+  clip-path: inset(calc(105% - var(--fill, 0) * 112%) -1em -7% -1em);
 }
 .paper__find--text { display: block; align-content: end; font-size: 32px; line-height: 1.12; letter-spacing: -0.026em; }
 .paper__sum { font-size: 16px; line-height: 24px; color: var(--fg-2); text-wrap: pretty; }

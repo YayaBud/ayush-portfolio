@@ -52,6 +52,7 @@ function createBoard(canvas: HTMLCanvasElement, onFind: (seconds: number) => voi
   let wave = -1; // px travelled by the ripple, -1 when there is none
   let miss: { x: number; y: number; t: number } | null = null;
   let off: (() => void) | null = null;
+  let skip = false;
 
   const calm = () => motion.frame.reduced || motion.paused;
   const p = [0, 0, 1, 0]; // scratch: x, y, scale, heat
@@ -229,7 +230,9 @@ function createBoard(canvas: HTMLCanvasElement, onFind: (seconds: number) => voi
     }
     const steady = at ? lens.amt > 0.995 && Math.hypot(lens.x - at.x, lens.y - at.y) < 0.15 : lens.amt === 0;
     if (steady && at) Object.assign(lens, at, { amt: 1 });
-    paint();
+    // resting, it only breathes: every other frame is enough
+    skip = !skip && enter >= 1 && lockT >= 1 && wave < 0 && !miss && lens.amt === 0;
+    if (!skip) paint();
     if (calm() && steady && enter >= 1 && lockT >= 1 && wave < 0 && !miss) {
       off?.();
       off = null;
@@ -395,8 +398,11 @@ export function FindTheDot() {
   const reduced = useReducedMotion();
   // runs on time, not on scroll: nobody may stop on a half-drawn name
   const seen = useSeenOnce(ref, 0.3);
+  // a few thousand dots nobody sees until the end of the page: made when it comes near
+  const near = useSeenOnce(ref, 0, '1600px 0px');
 
   useLayoutEffect(() => {
+    if (!near) return;
     const b = createBoard(
       ref.current!,
       (s) => {
@@ -413,11 +419,12 @@ export function FindTheDot() {
     return () => {
       cancelHint.current();
       b.destroy();
+      board.current = null;
     };
-  }, []);
+  }, [near]);
   useEffect(() => {
     if (seen || reduced) board.current?.resolve();
-  }, [seen, reduced]);
+  }, [seen, reduced, near]);
   useEffect(() => board.current?.restyle(), [theme]);
 
   const act = () => {

@@ -99,6 +99,8 @@ class Engine {
   private lastPx = 0;
   private lastPy = 0;
   private lastPt = 0;
+  /** the last time anybody did anything; the opening counts as company */
+  private touched = performance.now() + 4000;
 
   constructor() {
     this.frame = {
@@ -137,7 +139,8 @@ class Engine {
     }
     document.documentElement.dataset.motion = f.paused ? 'paused' : 'on';
     smoother.attach(this.wake, () => f.reduced);
-    window.addEventListener('scroll', this.wake, { passive: true });
+    window.addEventListener('scroll', this.touch, { passive: true });
+    window.addEventListener('keydown', this.touch, { passive: true });
     window.addEventListener('resize', this.onResize, { passive: true });
     document.addEventListener('visibilitychange', this.onVis);
     window.addEventListener('pointermove', this.onPointer, { passive: true });
@@ -166,10 +169,16 @@ class Engine {
     p.inside = true;
     p.touch = e.pointerType === 'touch';
     p.lastMove = performance.now();
-    this.wake();
+    this.touch();
   };
   private onLeave = () => {
     this.frame.pointer.inside = false;
+    this.wake();
+  };
+
+  /** somebody is here: every frame counts */
+  touch = () => {
+    this.touched = Math.max(this.touched, performance.now());
     this.wake();
   };
 
@@ -187,6 +196,11 @@ class Engine {
 
   private loop = (now: number) => {
     this.raf = 0;
+    // left alone, a fast display (over about 100 Hz) is served every other frame: what drifts by itself drifts slowly
+    if (now - this.touched > 700 && now - this.lastNow < 9.4) {
+      this.raf = requestAnimationFrame(this.loop);
+      return;
+    }
     const f = this.frame;
     const rawDt = this.lastNow ? now - this.lastNow : 16.7;
     this.lastNow = now;
@@ -309,6 +323,20 @@ class Engine {
     return () => {
       this.timers = this.timers.filter((y) => y !== x);
     };
+  }
+
+  /**
+   * Heavy preparation goes where nobody feels it: runs `fn` once the page has not been touched for a moment, or at
+   * once when `urgent` says it cannot wait any longer.
+   */
+  whenQuiet(fn: () => void, urgent: () => boolean = () => false): () => void {
+    let off = () => {};
+    const look = () => {
+      if (performance.now() - this.touched > 260 || urgent()) fn();
+      else off = this.after(90, look);
+    };
+    off = this.after(0, look);
+    return () => off();
   }
 
   get paused() {

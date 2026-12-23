@@ -11,9 +11,9 @@ type Kind = 'rise' | 'left' | 'right' | 'tile' | 'draw' | 'grow' | 'words';
 
 /** selector, movement, px of delay between siblings */
 const SCORE: readonly [string, Kind, number][] = [
-  ['.reg .sx__rule, .cat .sx__rule, .led .sx__rule, .con .sx__rule', 'draw', 0],
-  ['.reg .h2, .cat .h2, .led .h2, .con__h', 'words', 26],
-  ['.reg .sh > p, .cat .sh > p, .con__lead', 'right', 0],
+  ['.reg .sx__rule, .cat .sx__rule, .games .sx__rule, .led .sx__rule, .con .sx__rule', 'draw', 0],
+  ['.reg .h2, .cat .h2, .games .h2, .led .h2, .con__h', 'words', 26],
+  ['.reg .sh > p, .cat .sh > p, .games .sh > p, .con__lead', 'right', 0],
   ['.reg__idx li', 'left', 34],
   ['.paper__text', 'rise', 0],
   ['.paper__fig', 'tile', 0],

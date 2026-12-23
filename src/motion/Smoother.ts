@@ -24,6 +24,10 @@ class Smoother {
     for (const ev of ['pointerdown', 'touchstart', 'keydown'] as const) window.addEventListener(ev, this.stop, { passive: true });
   }
 
+  get moving() {
+    return this.live;
+  }
+
   stop = () => {
     this.live = false;
     this.jump = null;

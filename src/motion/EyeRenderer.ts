@@ -4,6 +4,7 @@
 
 import { EYE, LAYER, STRIDE, type EyeCloud } from '../graphics/eyeModel';
 import { LAND_SPAN } from './landing';
+import { Shader } from './Shader';
 
 type RGB = readonly number[];
 
@@ -172,8 +173,9 @@ precision mediump float; varying vec4 vC; varying float vE;
 void main(){ float d = length(gl_PointCoord*2. - 1.); float w = 1. - vE; float a = 1. - smoothstep(vE - w, vE + w, d); gl_FragColor = vec4(vC.rgb*a, a); }`;
 
 export class EyeRenderer {
-  private quad!: WebGLProgram;
-  private pts!: WebGLProgram;
+  private quad!: Shader;
+  private pts!: Shader;
+  private up = false;
   private qb: WebGLBuffer | null = null;
   private pb: WebGLBuffer | null = null;
   private lq: Record<string, WebGLUniformLocation | null> = {};
@@ -212,27 +214,24 @@ export class EyeRenderer {
 
   private init() {
     const gl = this.gl;
-    const make = (vs: string, fs: string) => {
-      const p = gl.createProgram()!;
-      for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
-        const s = gl.createShader(t)!;
-        gl.shaderSource(s, src);
-        gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-        gl.attachShader(p, s);
-      }
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
-      return p;
-    };
-    this.quad = make(QVS, QFS);
-    this.pts = make(VS, FS);
-    for (const u of ['uC', 'uFoc', 'uD', 'uM', 'uX', 'uPup', 'uRes', 'uDpr', 'uPaper', 'uBorn', 'uIn']) this.lq[u] = gl.getUniformLocation(this.quad, u);
-    for (const u of ['uC', 'uFoc', 'uD', 'uM', 'uX', 'uPup', 'uRes', 'uDpr', 'uT', 'uBorn', 'uFrom', 'uFly', 'uRays', 'uInv', 'uIn', 'uUnit', 'uGreen', 'uInk', 'uLime', 'uPale']) this.lp[u] = gl.getUniformLocation(this.pts, u);
+    this.up = false;
+    this.quad = new Shader(gl, QVS, QFS);
+    this.pts = new Shader(gl, VS, FS);
     this.qb = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     this.pb = null;
+  }
+  /** both shaders are built; until then there is nothing to draw with */
+  ready() {
+    if (this.up) return true;
+    if (!this.quad.ready() || !this.pts.ready()) return false;
+    this.lq = this.quad.uniforms(['uC', 'uFoc', 'uD', 'uM', 'uX', 'uPup', 'uRes', 'uDpr', 'uPaper', 'uBorn', 'uIn']);
+    this.lp = this.pts.uniforms(['uC', 'uFoc', 'uD', 'uM', 'uX', 'uPup', 'uRes', 'uDpr', 'uT', 'uBorn', 'uFrom', 'uFly', 'uRays', 'uInv', 'uIn', 'uUnit', 'uGreen', 'uInk', 'uLime', 'uPale']);
+    return (this.up = true);
+  }
+  get failed() {
+    return this.quad.failed || this.pts.failed;
   }
 
   setCloud(c: EyeCloud) {
@@ -265,7 +264,7 @@ export class EyeRenderer {
   }
 
   render(s: EyeState) {
-    if (this.lost || !this.pb) return;
+    if (this.lost || !this.pb || !this.ready()) return false;
     const gl = this.gl;
     const M = this.rotation(s.yaw, s.pitch, s.roll);
     const within = s.cam < EYE.openZ + s.apart + 0.012 ? 1 : 0;
@@ -288,19 +287,19 @@ export class EyeRenderer {
     };
     const rgb = (l: WebGLUniformLocation | null, c: RGB) => gl.uniform3f(l, c[0], c[1], c[2]);
     if (!within) {
-      gl.useProgram(this.quad);
+      gl.useProgram(this.quad.prog);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.qb);
-      const p = gl.getAttribLocation(this.quad, 'p');
+      const p = gl.getAttribLocation(this.quad.prog, 'p');
       gl.enableVertexAttribArray(p);
       gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
       both(this.lq);
       rgb(this.lq.uPaper, this.pal.paper);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    gl.useProgram(this.pts);
+    gl.useProgram(this.pts.prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pb);
     ([['a0', 4, 0], ['a1', 4, 4], ['a2', 4, 8], ['a3', 1, 12]] as const).forEach(([name, size, at]) => {
-      const l = gl.getAttribLocation(this.pts, name);
+      const l = gl.getAttribLocation(this.pts.prog, name);
       gl.enableVertexAttribArray(l);
       gl.vertexAttribPointer(l, size, gl.FLOAT, false, STRIDE * 4, at * 4);
     });
@@ -317,6 +316,7 @@ export class EyeRenderer {
     rgb(L.uLime, this.pal.lime);
     rgb(L.uPale, this.pal.pale);
     gl.drawArrays(gl.POINTS, 0, this.n);
+    return true;
   }
 
   dispose() {
@@ -324,7 +324,7 @@ export class EyeRenderer {
     const gl = this.gl;
     gl.deleteBuffer(this.qb);
     gl.deleteBuffer(this.pb);
-    gl.deleteProgram(this.quad);
-    gl.deleteProgram(this.pts);
+    gl.deleteProgram(this.quad.prog);
+    gl.deleteProgram(this.pts.prog);
   }
 }

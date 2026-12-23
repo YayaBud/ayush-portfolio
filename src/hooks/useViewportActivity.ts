@@ -22,7 +22,7 @@ export function useViewportActivity<T extends Element>(ref: RefObject<T | null>,
 }
 
 /** Fires true once, the first time the element enters the viewport. */
-export function useSeenOnce<T extends Element>(ref: RefObject<T | null>, threshold = 0.25): boolean {
+export function useSeenOnce<T extends Element>(ref: RefObject<T | null>, threshold = 0.25, margin = '0px'): boolean {
   const [seen, setSeen] = useState(false);
   const done = useRef(false);
   useEffect(() => {
@@ -36,10 +36,10 @@ export function useSeenOnce<T extends Element>(ref: RefObject<T | null>, thresho
           io.disconnect();
         }
       },
-      { threshold },
+      { threshold, rootMargin: margin },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [ref, threshold]);
+  }, [ref, threshold, margin]);
   return seen;
 }

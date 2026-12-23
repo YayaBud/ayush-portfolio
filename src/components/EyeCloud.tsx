@@ -6,6 +6,7 @@ import { layoutBox } from '../motion/measure';
 import { slotsOf } from '../motion/landing';
 import { parseColor } from '../lib/color';
 import { cameraAt } from '../motion/ScrollTimeline';
+import { drawn } from '../motion/firstFrame';
 import { generatePatch } from '../simulations/retinalField';
 import { cssVar, useTheme } from '../hooks/useTheme';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -65,6 +66,7 @@ export function EyeCloud({ heroRef, play }: Props) {
     const gl = EyeRenderer.create(c);
     if (!gl) {
       root.dataset.landing = 'off';
+      drawn('eye');
       return;
     }
     const pinned = root.dataset.ground === 'on' && !!lead && !reduced;
@@ -143,7 +145,7 @@ export function EyeCloud({ heroRef, play }: Props) {
           hidden = F >= 1;
           hero.style.visibility = hidden ? 'hidden' : '';
         }
-        if (hidden) return;
+        if (hidden) return drawn('eye');
         const alive = !f.paused && !f.reduced;
         if (alive) st.t = f.t;
 
@@ -191,7 +193,7 @@ export function EyeCloud({ heroRef, play }: Props) {
         st.fromX = g.W / 2;
         st.fromY = g.H / 2;
         st.invert = root.dataset.theme === 'dark';
-        gl.render(st);
+        if (gl.render(st) || gl.failed) drawn('eye');
         m.set(gl.rotation(st.yaw, st.pitch, st.roll));
 
         const tone = st.pupil * (st.focal / Math.max(0.01, st.cam - EYE.openZ)) > st.cy || st.cam < EYE.openZ ? 'instrument' : 'paper';
@@ -221,7 +223,7 @@ export function EyeCloud({ heroRef, play }: Props) {
           const a = hash2(n, 3, 8) * 6.283;
           const z = lerp(EYE.rayZ - 0.55, EYE.openZ + st.apart + 0.02, clamp(u / 0.86));
           const [x, y] = project(Math.cos(a) * 0.13, Math.sin(a) * 0.13, z);
-          const show = smoothstep(0, 0.05, u) * (1 - smoothstep(0.84, 0.88, u)) * st.rays * shutF;
+          const show = smoothstep(0, 0.05, u) * (1 - smoothstep(0.84, 0.88, u)) * st.rays * shutF * (1 - smoothstep(g.W - 60, g.W - 14, x));
           if (u > 0.86 && u < 0.88 && look.gulp < 0.2) look.gulp = 1;
           o.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
           o.style.opacity = show.toFixed(2);

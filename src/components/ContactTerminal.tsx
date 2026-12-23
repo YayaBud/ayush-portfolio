@@ -80,7 +80,7 @@ export function ContactTerminal() {
     <section className="con tone-instrument" id="contact" data-tone="instrument" aria-labelledby="con-h">
       <HalftoneEdge side="top" seed={13} />
       <div className="wrap con__wrap">
-        <SectionIndex n="05" name="Contact" />
+        <SectionIndex n="06" name="Contact" />
         <div className="con__head">
           <h2 className="con__h" id="con-h">
             <Words lines={['Have a problem worth looking closer at?']} />

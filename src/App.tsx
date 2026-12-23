@@ -8,6 +8,7 @@ import { EditorialHero } from './components/EditorialHero';
 import { ResearchInstrument } from './components/ResearchInstrument';
 import { ResearchRegister } from './components/ResearchRegister';
 import { ProjectCatalogue } from './components/ProjectCatalogue';
+import { GameReel } from './components/GameReel';
 import { ProofLedger } from './components/ProofLedger';
 import { ContactTerminal } from './components/ContactTerminal';
 
@@ -33,6 +34,7 @@ export default function App() {
         </div>
         <ResearchRegister />
         <ProjectCatalogue />
+        <GameReel />
         <ProofLedger />
         <ContactTerminal />
       </main>

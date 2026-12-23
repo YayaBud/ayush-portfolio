@@ -1,0 +1,76 @@
+/* One pinned screen. Every height in it is fixed, so changing the game moves nothing. */
+
+.games { padding-top: calc(var(--sec-pad) * 0.5); padding-bottom: calc(var(--sec-pad) * 0.75 + var(--r-sheet)); }
+.games .sh { margin-bottom: clamp(28px, 3vw, 48px); }
+
+.reel { --step: 430px; height: calc(100svh + var(--n) * var(--step)); }
+.reel__screen { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; padding-top: var(--nav-h); overflow: hidden; }
+/* the characters may fly anywhere on the screen, words included; the games stay in the field */
+.reel__c { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; z-index: 2; }
+.reel__bar { display: flex; justify-content: space-between; gap: 16px; width: 100%; padding-block: 10px; color: var(--fg-3); min-height: 38px; white-space: nowrap; }
+.reel__bar i { font-style: normal; }
+.reel__field { flex: 1; min-height: 0; position: relative; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
+
+.reel__cap {
+  display: grid; width: 100%;
+  grid-template: 'what say link' auto 'hops hops hops' auto / minmax(0, 4fr) minmax(0, 6fr) auto;
+  column-gap: var(--col-gap); align-items: start; padding-top: 18px; padding-bottom: clamp(12px, 2.2vh, 22px);
+}
+.reel__what { grid-area: what; }
+.reel__say { grid-area: say; }
+.reel__link { grid-area: link; padding-top: 7px; }
+.reel__name { font-size: clamp(28px, 2.7vw, 44px); line-height: 1.05; letter-spacing: -0.026em; font-weight: 500; white-space: nowrap; }
+.reel__made { font-size: 13px; line-height: 1.5; margin-top: 8px; color: var(--fg-2); }
+.reel__adds { font-size: 13px; line-height: 20px; color: var(--accent); }
+.reel__line { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; margin-top: 4px; min-height: 2.9em; max-width: 34em; color: var(--fg); text-wrap: pretty; }
+/* the words of the next game come up as its characters land */
+.reel__what > *, .reel__say > * { animation: reel-in 0.55s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.reel__made, .reel__line { animation-delay: 0.2s; }
+@keyframes reel-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* the way of the @: a dotted hop from each game to the next */
+.hops { grid-area: hops; position: relative; margin-top: 14px; padding-top: 26px; }
+.hops ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.hops li { position: relative; }
+.hops li + li::before {
+  content: ''; position: absolute; left: calc(-50% + 9px); right: calc(50% + 9px); top: -16px; height: 26px;
+  border-top: 2px dotted var(--rule-strong); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.hops__b { display: grid; justify-items: center; gap: 3px; width: 100%; min-height: 44px; padding: 6px 2px 4px; align-content: start; color: var(--fg-3); }
+.hops__n { font-size: 12px; line-height: 14px; }
+.hops__t { font-size: 13px; line-height: 1.25; text-align: center; white-space: nowrap; }
+.hops__b:hover { color: var(--fg); }
+.hops__b[aria-current] { color: var(--fg); }
+.hops__b[aria-current] .hops__n { color: var(--accent); }
+.hops__at { position: absolute; top: 2px; left: calc((var(--i) + 0.5) * 100% / var(--n)); width: 0; transition: left 0.75s cubic-bezier(0.45, 0.1, 0.4, 1); pointer-events: none; }
+.hops__at i { display: block; width: 24px; margin-left: -12px; text-align: center; font-style: normal; font-weight: 600; font-size: 19px; line-height: 24px; color: var(--accent); animation: hop 0.75s cubic-bezier(0.3, 0, 0.5, 1); }
+@keyframes hop { 0%, 100% { transform: none; } 45% { transform: translateY(-30px) scale(1.5) rotate(160deg); } 82% { transform: translateY(0) scale(1.15, 0.8); } }
+
+@media (max-width: 1099px) { .hops__t { white-space: normal; font-size: 12px; } }
+@media (max-width: 859px) {
+  .reel { --step: 330px; }
+  .reel__cap { grid-template: 'what link' auto 'say say' auto 'hops hops' auto / minmax(0, 1fr) auto; padding-top: 12px; }
+  .reel__name { font-size: 27px; }
+  .reel__made { margin-top: 3px; font-size: 12.5px; }
+  .reel__say { margin-top: 9px; }
+  .reel__line { font-size: 15.5px; margin-top: 2px; }
+  .reel__link { padding-top: 4px; }
+  .reel__bar { padding-block: 6px; min-height: 30px; letter-spacing: 0.02em; }
+  .reel__bar i { display: none; }
+  .hops { margin-top: 6px; padding-top: 24px; margin-inline: -8px; }
+  .hops__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-height: 640px) {
+  .reel__line { min-height: 1.45em; }
+  .hops__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hops__b { min-height: 26px; }
+}
+
+/* the still page: no pin, one picture, the buttons choose it */
+[data-ground='off'] .reel { height: auto; }
+[data-ground='off'] .reel__screen { position: relative; height: min(100svh, 860px); padding-top: 0; }
+/* no WebGL at all: the words and the buttons stay */
+.reel[data-state='none'] { height: auto; }
+.reel[data-state='none'] .reel__screen { position: relative; height: auto; padding-top: 0; }
+.reel[data-state='none'] .reel__bar, .reel[data-state='none'] .reel__field, .reel[data-state='none'] .reel__c { display: none; }
+.games .words { display: inline-block; }

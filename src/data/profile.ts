@@ -36,8 +36,9 @@ export const profile = {
   nav: [
     { n: '02', label: 'Research', href: '#research' },
     { n: '03', label: 'Builds', href: '#builds' },
-    { n: '04', label: 'Record', href: '#record' },
-    { n: '05', label: 'Contact', href: '#contact' },
+    { n: '04', label: 'Games', href: '#games' },
+    { n: '05', label: 'Record', href: '#record' },
+    { n: '06', label: 'Contact', href: '#contact' },
   ],
 } as const;
 

@@ -106,7 +106,7 @@ export function ResearchPaper({ paper, index, onCurrent, Demo, caption, tag }: P
         </p>
         {finding.n ? (
           <p className="paper__find">
-            <span className="paper__num"><b>{finding.n}</b> {finding.of}</span> <span>{finding.text}</span>
+            <span className="paper__num"><b data-n={finding.n}>{finding.n}</b> {finding.of}</span> <span>{finding.text}</span>
           </p>
         ) : (
           <p className="paper__find paper__find--text">{finding.text}</p>

@@ -30,5 +30,6 @@
 
 @media (max-width: 719px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .eye__seat { position: relative; inset: auto; flex: 1; min-height: 150px; }
-  .eye__odd span { left: auto; right: 24px; }
+  /* no room beside it here: the four corners say enough */
+  .eye__odd span { display: none; }
 }
